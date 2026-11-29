@@ -58,7 +58,7 @@ title: "GEO 333: GIS Programming and Database Management Systems"
 <img src="assets\GIS_components.png" id="fullscreen-img" style="max-width: 100%; cursor: pointer;" onclick="openFullscreen(this)" />
 
 - It is a core component of a GIS system
-- It provides procedures/steps, tools and libraries for the development of GIS applications and the automation of GIS workflows. Consider the following example of a taxi hailing application.
+- It provides procedures/steps, tools and libraries for the development of GIS applications and the automation of GIS workflows to make it **easier, faster and reproducible**. Consider the following example of a taxi hailing application.
 
 ## Taxi hailing Workflow
 <div style="height:90vh">
@@ -115,7 +115,6 @@ browser-based maps work. Students are not expected to develop a
 JavaScript application.
 
 # Semester project specification
-
 ## Project scenario
 
 - The University of Lagos requires an accessible campus information map
@@ -251,12 +250,15 @@ The following python structures and examples are used throughout. Students shoul
 
 | Structure | Meaning | Example |
 |---|---|---|
-| Comment | Note for a human reader; not executed | `# campus building record` |
+| Comment | Its used to store a note for a human reader. It is not executed by the computer at runtime. Its identified using **#** | `# campus building record` |
 | Statement | An instruction executed by Python | `print(name)` |
 | Variable assignment | Stores a value under a name | `floors = 4` |
 | Data type | Kind of value | `str`, `int`, `float`, `bool` |
 | Expression | Code that produces a value | `floors + 1` |
 | Function call | Runs a named operation | `print(name)` |
+##
+| Structure | Meaning | Example |
+|---|---|---|
 | Condition | Chooses a path | `if floors > 3:` |
 | Loop | Repeats instructions | `for item in buildings:` |
 | Collection | Stores multiple values | `buildings = ["Library", "Lab"]` |
@@ -265,10 +267,13 @@ The following python structures and examples are used throughout. Students shoul
 | Import | Makes a module or API available | `from qgis.core import QgsProject` |
 | Exception/error | Reports a problem in code or execution | `NameError`, `SyntaxError` |
 
-Operators to practise include arithmetic (`+`, `-`, `*`, `/`, `**`),
+##
+- Operators to practise include arithmetic (`+`, `-`, `*`, `/`, `**`),
 comparison (`==`, `!=`, `>`, `<`, `>=`, `<=`), logical (`and`, `or`,
-`not`) and assignment (`=`, `+=`). Explain that `=` assigns a value,
-whereas `==` tests whether two values are equal. Python uses indentation
+`not`) and assignment (`=`, `+=`). 
+- The operator `=` assigns a value,
+whereas `==` tests whether two values are equal. 
+- Python uses indentation
 to define blocks; consistent four-space indentation is recommended.
 
 ## Programming logic: conditions, loops, lists and functions
@@ -282,17 +287,6 @@ Students should be able to:
 -   Understand dictionaries as key-value structures.
 -   Write and call simple functions.
 -   Explain how these structures support repetitive data processing.
-
-## Conditions
-
-```{python}
-building_floors = 4
-
-if building_floors >= 2:
-    print("Multi-storey building")
-else:
-    print("Low-rise building")
-```
 
 ## Lists
 
@@ -318,6 +312,20 @@ building = {
 
 print(building["name"])
 ```
+## Application in GIS
+[🚀 Open GEO 333 Python Foundations](https://colab.research.google.com/github/passies95/GEO333/blob/master/Colab_Notebooks/GEO333_Python_Foundations.ipynb){target="_blank"}
+
+## Conditions
+
+```{python}
+building_floors = 4
+
+if building_floors >= 2:
+    print("Multi-storey building")
+else:
+    print("Low-rise building")
+```
+
 
 ## Functions
 
@@ -473,7 +481,6 @@ Students should be able to:
 Allocate different non-overlapping zones or feature categories to
 members. Each member digitises assigned features using the same schema
 and coordinate reference system.
-
 The group data coordinator checks the submissions and prepares an
 approved master GeoPackage.
 
@@ -539,7 +546,7 @@ Students should be able to:
 
 ## Guided exercise
 
-Students filter the buildings layer, join the cleaned table, identify
+Filter the buildings layer, join the cleaned table, identify
 records with no matching join key, and export a checked result. They
 compare the number of features before and after each operation and write
 down why records were excluded or unmatched.
@@ -920,7 +927,7 @@ Students should be able to:
 -   Display building entrance points separately from building footprints.
 -   Add basic layer controls.
 
-**Why Folium?**
+## Why Folium?
 
 Folium provides a Python interface for creating interactive maps that
 are rendered using Leaflet in a web browser. This allows students to
@@ -939,7 +946,7 @@ do not need to build a JavaScript application.
 -   Layer control.
 -   Map output as HTML.
 
-**Demonstration**
+## Demonstration
 
 ``` {python}
 import folium
@@ -968,20 +975,10 @@ campus_map.save("campus_map.html")
 7.  Explain the relationship between the Python script and the generated
     HTML map.
 
-**Assingment**
+## Assingment
 
 Each student creates an initial interactive campus map with at least one
 campus feature layer and a title.
-
-**Expected output**
-
-A working Folium-generated campus map.
-
-**Reflection questions**
-
--   What does Folium generate?
--   Why does a Python map open in a web browser?
--   What role does Leaflet play?
 
 ## Integrating, testing and presenting the 2D Virtual Campus
 **Learning outcomes**
@@ -1079,6 +1076,8 @@ The following official documentation will be used in the course:
 
 # Recommended Book
 [Real Python](https://soclibrary.futa.edu.ng/books/Python%20Basics%20A%20Practical%20Introduction%20to%20Python%203%20by%20David%20Amos,%20Dan%20Bader,%20Joanna%20Jablonski,%20Fletcher%20Heisler%20(z-lib.org).pdf)
+
+[Python for Dummies](https://edu.anarcho-copy.org/Programming%20Languages/Python/Python%C2%AE_All_in_One_For_Dummies%C2%AE,_2nd_Edition_by_John_Shovic_Alan.pdf)
 
 
 <script>
