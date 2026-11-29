@@ -1,0 +1,1323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIS Python Data Types Challenge</title>
+
+<style>
+:root {
+  --navy:#183153;
+  --blue:#2878b5;
+  --light:#edf4fa;
+  --green:#21865b;
+  --red:#cf4848;
+  --purple:#7555a5;
+  --orange:#d68a2d;
+  --white:#fff;
+}
+
+* {box-sizing:border-box;}
+
+body {
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#26374a;
+  margin:0;
+  line-height:1.55;
+}
+
+header {
+  background:linear-gradient(120deg,#183153,#2878b5);
+  color:white;
+  text-align:center;
+  padding:28px 15px;
+}
+
+header h1 {margin:0;font-size:2rem;}
+header p {margin:8px 0 0;}
+
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:15px;
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 2px 5px #0001;
+}
+
+nav button {
+  border:0;
+  border-radius:7px;
+  padding:11px 16px;
+  background:#e5edf5;
+  color:var(--navy);
+  font-weight:bold;
+  cursor:pointer;
+}
+
+nav button.active {
+  background:var(--blue);
+  color:white;
+}
+
+main {
+  max-width:1100px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.section {display:none;}
+.section.active {display:block;}
+
+.panel {
+  background:white;
+  padding:22px;
+  border-radius:12px;
+  margin-bottom:20px;
+  box-shadow:0 2px 8px #0000000c;
+}
+
+h2 {color:var(--navy);}
+h3 {color:var(--blue);}
+
+code,.code {
+  background:#eaf0f6;
+  padding:3px 6px;
+  border-radius:4px;
+  font-family:monospace;
+  color:#173e65;
+}
+
+.example {
+  background:#f1f5f9;
+  padding:12px;
+  border-left:4px solid var(--blue);
+  border-radius:5px;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+
+.type-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.type-card {
+  border:2px solid #e3eaf0;
+  border-radius:10px;
+  padding:16px;
+}
+
+.type-card h3 {margin-top:0;}
+
+.str {border-top:5px solid var(--blue);}
+.int {border-top:5px solid var(--green);}
+.float {border-top:5px solid var(--orange);}
+.bool {border-top:5px solid var(--purple);}
+
+button {
+  font-family:inherit;
+}
+
+.action {
+  background:var(--blue);
+  color:white;
+  border:0;
+  padding:11px 18px;
+  border-radius:7px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:5px;
+}
+
+.action:hover {filter:brightness(.9);}
+
+.secondary {background:#65788c;}
+
+.scoreboard {
+  display:flex;
+  justify-content:space-around;
+  flex-wrap:wrap;
+  gap:12px;
+  text-align:center;
+}
+
+.scoreboard div {
+  background:#edf4fa;
+  padding:12px 20px;
+  border-radius:8px;
+  min-width:110px;
+}
+
+.scoreboard strong {
+  display:block;
+  font-size:1.5rem;
+  color:var(--blue);
+}
+
+.progress {
+  height:12px;
+  background:#e1e8ef;
+  border-radius:20px;
+  overflow:hidden;
+  margin:15px 0;
+}
+
+.progress-bar {
+  height:100%;
+  width:0;
+  background:var(--green);
+  transition:width .3s;
+}
+
+.items {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  padding:15px;
+  min-height:80px;
+  background:#f6f8fa;
+  border-radius:10px;
+}
+
+.card {
+  background:#2878b5;
+  color:white;
+  border:2px solid transparent;
+  border-radius:8px;
+  padding:12px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:bold;
+  user-select:none;
+  max-width:230px;
+}
+
+.card.selected {
+  border:3px solid #f0a92f;
+  outline:2px solid var(--navy);
+}
+
+.card.correct {
+  background:var(--green);
+  cursor:default;
+}
+
+.card.wrong {
+  background:var(--red);
+}
+
+.category-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:14px;
+}
+
+.category {
+  background:white;
+  border:2px dashed #aab8c5;
+  border-radius:10px;
+  padding:12px;
+  min-height:190px;
+  text-align:center;
+  transition:.2s;
+}
+
+.category.over {
+  background:#e2f0fb;
+  border-color:var(--blue);
+}
+
+.category h3 {margin:5px;}
+
+.category .items {
+  background:transparent;
+  min-height:80px;
+  padding:8px 2px;
+}
+
+.feedback {
+  padding:13px;
+  border-radius:8px;
+  margin:12px 0;
+  display:none;
+}
+
+.feedback.good {
+  display:block;
+  background:#e4f5eb;
+  color:#17643e;
+}
+
+.feedback.bad {
+  display:block;
+  background:#fbe8e8;
+  color:#9b3030;
+}
+
+input,select {
+  padding:11px;
+  border:1px solid #aab8c5;
+  border-radius:6px;
+  font-size:16px;
+  max-width:100%;
+}
+
+.quiz-option {
+  display:block;
+  width:100%;
+  text-align:left;
+  background:#edf3f8;
+  color:var(--navy);
+  border:2px solid transparent;
+  padding:13px;
+  margin:8px 0;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+.quiz-option:hover {border-color:var(--blue);}
+
+.quiz-option:disabled {cursor:default;}
+
+.quiz-option.chosen {border-color:var(--blue);}
+.quiz-option.right {background:#dff3e6;border-color:var(--green);}
+.quiz-option.incorrect {background:#fbe5e5;border-color:var(--red);}
+
+.small {font-size:.9rem;color:#637487;}
+
+footer {
+  text-align:center;
+  padding:25px;
+  color:#637487;
+}
+
+@media(max-width:600px) {
+  header h1 {font-size:1.5rem;}
+  nav button {padding:9px;font-size:13px;}
+  .panel {padding:15px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌍 GIS Python Data Types</h1>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('learn',this)">📚 Learn</button>
+  <button onclick="showSection('sort',this)">🎮 Sort</button>
+  <button onclick="showSection('lab',this)">💻 Python Lab</button>
+  <button onclick="showSection('apply',this)">🗺️ GIS Application</button>
+</nav>
+
+<main>
+
+<!-- LEARNING HUB -->
+
+<section id="learn" class="section active">
+
+<div class="panel">
+<h2>Welcome, GIS Explorer!</h2>
+
+<p>Every GIS dataset contains information. In Python, each value has a
+<strong>data type</strong>. Knowing the data type helps you decide how
+to store, analyse and manipulate geographical information.</p>
+
+<p>Python has four important basic data types that we will explore:</p>
+
+<div class="type-grid">
+
+<div class="type-card str">
+<h3>🔤 str — String</h3>
+<p>Stores text, names and characters.</p>
+<div class="example">"UNILAG Station"</div>
+</div>
+
+<div class="type-card int">
+<h3>🔢 int — Integer</h3>
+<p>Stores whole numbers, positive or negative.</p>
+<div class="example">25</div>
+</div>
+
+<div class="type-card float">
+<h3>📏 float — Floating Point</h3>
+<p>Stores numbers with decimal points.</p>
+<div class="example">125.8</div>
+</div>
+
+<div class="type-card bool">
+<h3>✅ bool — Boolean</h3>
+<p>Stores either True or False.</p>
+<div class="example">True</div>
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<h2>1. Strings (str)</h2>
+
+<p>A string is called a string because it is a sequence of characters:
+letters, spaces, punctuation marks and even numbers.</p>
+
+<p>Strings are created by enclosing text in quotation marks.
+You can use single or double quotation marks.</p>
+
+<div class="example">
+city = "Lagos"<br>
+river = 'Niger River'<br>
+building = "Main Library"<br>
+postcode = "900001"
+</div>
+
+<p><strong>Important:</strong> Numbers enclosed in quotation marks
+are strings, not integers or floats.</p>
+
+<h3>String length: len()</h3>
+
+<p>The <code>len()</code> function counts the number of characters
+in a string, including spaces and punctuation.</p>
+
+<div class="example">
+building = "building"<br>
+len(building) = 8
+</div>
+
+<h3>String indexing</h3>
+
+<p>Indexing identifies the position of a character in a string.
+Python starts counting from zero (0), not one.</p>
+
+<div class="example">
+building = "building"<br>
+building[0] = "b"<br>
+building[1] = "u"<br>
+building[2] = "i"
+</div>
+
+<h3>Strings containing apostrophes</h3>
+
+<p>If a string contains an apostrophe, use double quotation marks
+around the entire string or escape the apostrophe with a backslash.</p>
+
+<div class="example">
+place = "Person's Residence"<br>
+place = 'Person\'s Residence'
+</div>
+
+<h3>Multiline strings</h3>
+
+<p>Use triple quotation marks to create strings containing multiple
+lines, such as descriptions or paragraphs.</p>
+
+<div class="example">
+description = """This is a protected area.<br>
+It contains tropical vegetation.<br>
+It is located in southern Nigeria."""
+</div>
+
+<p class="small">A backslash can also escape a newline, but triple
+quotation marks are generally clearer for multiline text.</p>
+</div>
+
+<div class="panel">
+<h2>2. Integers (int)</h2>
+
+<p>An integer is any whole number, positive, negative or zero.
+It does not contain a decimal point or spaces.</p>
+
+<div class="example">
+number_of_buildings = 25<br>
+number_of_rivers = 12<br>
+temperature_change = -3<br>
+number_of_roads = 100
+</div>
+
+<h3>GIS application</h3>
+
+<p><strong>Rule of thumb:</strong> If you can count it, it is
+probably an integer.</p>
+
+<ul>
+<li>Number of buildings in a neighbourhood.</li>
+<li>Number of rivers in a watershed.</li>
+<li>Number of weather stations.</li>
+<li>Number of soil samples.</li>
+<li>Number of schools in a district.</li>
+</ul>
+
+</div>
+
+<div class="panel">
+<h2>3. Floating-point numbers (float)</h2>
+
+<p>A float is a number that contains a decimal point.</p>
+
+<div class="example">
+elevation = 125.8<br>
+rainfall = 14.75<br>
+river_length = 7.35<br>
+ndvi = 0.62
+</div>
+
+<h3>Scientific notation</h3>
+
+<p>Python also supports scientific notation using the letter
+<code>e</code>, which represents a power of 10.</p>
+
+<div class="example">
+number = 100e9<br>
+# Equivalent to 100,000,000,000.0
+</div>
+
+<h3>GIS application</h3>
+
+<p><strong>Rule of thumb:</strong> If you can measure it, it is
+probably a float.</p>
+
+<ul>
+<li>Elevation in metres.</li>
+<li>Rainfall in millimetres.</li>
+<li>River length in kilometres.</li>
+<li>Temperature in degrees Celsius.</li>
+<li>Vegetation index values (NDVI).</li>
+</ul>
+
+</div>
+
+<div class="panel">
+<h2>4. Boolean (bool)</h2>
+
+<p>A Boolean represents something that has only two possible
+values: <code>True</code> or <code>False</code>.</p>
+
+<div class="example">
+received_rain = True<br>
+one_way_road = False<br>
+protected_area = True<br>
+flooded = False
+</div>
+
+<p><strong>Notice:</strong> True and False are written without
+quotation marks. They also begin with capital letters.</p>
+
+<p><code>"True"</code> is a string, whereas <code>True</code>
+is a Boolean.</p>
+
+<h3>GIS application</h3>
+
+<p><strong>Rule of thumb:</strong> If you are asking a Yes/No
+question, it can probably be represented as a Boolean.</p>
+
+<ul>
+<li>Did it rain today?</li>
+<li>Is this a one-way road?</li>
+<li>Is the area protected?</li>
+<li>Is the road closed?</li>
+<li>Is the building flooded?</li>
+</ul>
+
+</div>
+
+<div class="panel">
+<h2>5. Inspecting data types using type()</h2>
+
+<p>Python provides the <code>type()</code> function to identify
+the data type of a value.</p>
+
+<div class="example">
+type("Lagos")  → str<br>
+type(25)       → int<br>
+type(125.8)    → float<br>
+type(True)     → bool
+</div>
+
+<p>Always remember to distinguish between quotation marks and
+unquoted values.</p>
+</div>
+
+<div class="panel">
+<h2>6. Mathematical operations</h2>
+
+<p>Integers and floats represent numerical quantities. They can
+be used in mathematical operations.</p>
+
+<div class="type-grid">
+<div class="type-card">
+<h3>Addition (+)</h3>
+<code>10 + 5 = 15</code>
+</div>
+<div class="type-card">
+<h3>Subtraction (-)</h3>
+<code>10 - 5 = 5</code>
+</div>
+<div class="type-card">
+<h3>Multiplication (*)</h3>
+<code>10 * 5 = 50</code>
+</div>
+<div class="type-card">
+<h3>Division (/)</h3>
+<code>10 / 5 = 2.0</code>
+</div>
+</div>
+
+<p class="small">Python's normal division operator (/) returns a
+float, even when the answer is a whole number.</p>
+</div>
+
+</section>
+
+
+<!-- SORTING GAME -->
+
+<section id="sort" class="section">
+
+<div class="panel">
+<h2>🎮 GIS Data Type Sorting Challenge</h2>
+
+<p>Drag an item into the correct category, or click an item and
+then click the category where it belongs.</p>
+
+<p class="small">Read each item carefully. Think about how the value
+would actually be written in Python.</p>
+
+<div class="scoreboard">
+<div>Score<strong id="score">0</strong></div>
+<div>Correct<strong id="correctCount">0</strong></div>
+<div>Attempts<strong id="attempts">0</strong></div>
+<div>Remaining<strong id="remaining">20</strong></div>
+</div>
+
+<div class="progress">
+<div class="progress-bar" id="progress"></div>
+</div>
+
+<p id="gameMessage" class="small">Select your first item to begin.</p>
+
+<div id="itemBank" class="items"></div>
+
+<h3>Choose the correct data type</h3>
+
+<div class="category-grid">
+
+<div class="category" data-type="str">
+<h3>🔤 str</h3>
+<p>Text and names</p>
+<div class="items"></div>
+</div>
+
+<div class="category" data-type="int">
+<h3>🔢 int</h3>
+<p>Whole numbers</p>
+<div class="items"></div>
+</div>
+
+<div class="category" data-type="float">
+<h3>📏 float</h3>
+<p>Decimal numbers</p>
+<div class="items"></div>
+</div>
+
+<div class="category" data-type="bool">
+<h3>✅ bool</h3>
+<p>True or False</p>
+<div class="items"></div>
+</div>
+
+</div>
+
+<div id="gameFeedback" class="feedback"></div>
+
+<div style="text-align:center;margin-top:20px;">
+<button class="action" onclick="restartGame()">🔄 Restart Game</button>
+</div>
+</div>
+</section>
+
+
+<!-- PYTHON LAB -->
+
+<section id="lab" class="section">
+
+<div class="panel">
+<h2>💻 Python Type Lab</h2>
+
+<p>Now practise identifying data types as a Python programmer
+would. Select a value and inspect its type.</p>
+
+<label for="pythonValue"><strong>Choose a Python value:</strong></label>
+<br><br>
+
+<select id="pythonValue" onchange="inspectValue()">
+<option value="city">"Abuja"</option>
+<option value="count">25</option>
+<option value="elevation">125.8</option>
+<option value="rain">True</option>
+<option value="quoted">"25"</option>
+<option value="false">False</option>
+<option value="negative">-12</option>
+<option value="scientific">100e9</option>
+</select>
+
+<div class="example" id="typeOutput">
+Select a value to inspect its data type.
+</div>
+
+<h3>Try it yourself</h3>
+
+<p>What is the result of the following Python expression?</p>
+
+<div class="example">type("Flooded")</div>
+
+<button class="quiz-option" onclick="checkLab(this,'str')">A. int</button>
+<button class="quiz-option" onclick="checkLab(this,'str')">B. str</button>
+<button class="quiz-option" onclick="checkLab(this,'bool')">C. bool</button>
+<button class="quiz-option" onclick="checkLab(this,'float')">D. float</button>
+
+<div id="labFeedback" class="feedback"></div>
+
+</div>
+
+<div class="panel">
+<h2>String Explorer</h2>
+
+<p>Explore the length and index of a GIS-related string.</p>
+
+<label for="stringInput">Enter a place name:</label><br><br>
+
+<input id="stringInput" value="building" oninput="exploreString()">
+
+<div class="example" id="stringOutput"></div>
+</div>
+
+<div class="panel">
+<h2>Mathematical Operations Lab</h2>
+
+<p>Experiment with numerical values.</p>
+
+<input type="number" id="numberA" value="10" step="any">
+<select id="operator">
+<option value="+">Addition (+)</option>
+<option value="-">Subtraction (-)</option>
+<option value="*">Multiplication (*)</option>
+<option value="/">Division (/)</option>
+</select>
+<input type="number" id="numberB" value="5" step="any">
+
+<button class="action" onclick="calculate()">Calculate</button>
+
+<div id="mathOutput" class="example">Your answer will appear here.</div>
+</div>
+
+</section>
+
+
+<!-- GIS APPLICATION -->
+
+<section id="apply" class="section">
+
+<div class="panel">
+<h2>🗺️ GIS Attribute Table Challenge</h2>
+
+<p>Imagine that you are working on a GIS project analysing
+flood risk in a local government area.</p>
+
+<p>Your dataset contains the following attribute information.
+Identify the Python data type that should be used for each field.</p>
+
+<div style="overflow-x:auto;">
+<table border="1" cellpadding="10" cellspacing="0"
+style="border-collapse:collapse;width:100%;text-align:left;">
+<thead>
+<tr>
+<th>Data Definition</th>
+<th>GIS attribute</th>
+<th>Example value</th>
+<th>Data type</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Community name</td><td>community</td><td>"Bariga"</td>
+<td><select class="gis-answer" data-answer="str">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Building count</td><td>bld_count</td><td>450</td>
+<td><select class="gis-answer" data-answer="int">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Average elevation</td><td>elevation</td><td>350.75</td>
+<td><select class="gis-answer" data-answer="float">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Flooded status</td><td>flooded</td><td>True</td>
+<td><select class="gis-answer" data-answer="bool">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Road length</td><td>r_length</td><td>12.65</td>
+<td><select class="gis-answer" data-answer="float">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Number of schools</td><td>num_schools</td><td>18</td>
+<td><select class="gis-answer" data-answer="int">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>Road name</td><td>road_name</td><td>"Airport Road"</td>
+<td><select class="gis-answer" data-answer="str">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+
+<tr><td>One-way road</td><td>one_way_rd</td><td>False</td>
+<td><select class="gis-answer" data-answer="bool">
+<option value="">Choose</option><option>str</option>
+<option>int</option><option>float</option><option>bool</option>
+</select></td></tr>
+</tbody>
+</table>
+</div>
+
+<button class="action" onclick="checkGIS()">Check Answers</button>
+
+<div id="gisFeedback" class="feedback"></div>
+</div>
+
+
+<div class="panel">
+<h2>🧠 Final Knowledge Check</h2>
+
+<div id="quizArea"></div>
+
+<div id="quizFeedback" class="feedback"></div>
+
+<div style="text-align:center">
+<button class="action" id="nextQuiz" onclick="nextQuestion()">
+Next Question →
+</button>
+</div>
+</div>
+
+</section>
+
+</main>
+
+<footer>
+<p>🌍 GIS Python Learning Challenge</p>
+</footer>
+
+
+<script>
+
+// NAVIGATION
+
+function showSection(id,button) {
+  document.querySelectorAll('.section').forEach(s =>
+    s.classList.remove('active'));
+
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(b =>
+    b.classList.remove('active'));
+
+  button.classList.add('active');
+}
+
+
+// SORTING GAME
+
+const questions = [
+  {text:'"Mount Kilimanjaro"',type:'str',
+   why:'A place name enclosed in quotation marks is a string.'},
+  {text:'"Lagos"',type:'str',
+   why:'Lagos is represented as text.'},
+  {text:'"Tropical Rainforest"',type:'str',
+   why:'A text description is a string.'},
+  {text:'"Thunderstorm"',type:'str',
+   why:'Weather descriptions are strings.'},
+  {text:'"Main Library"',type:'str',
+   why:'A building name is a string.'},
+
+  {text:'12 rivers',type:'int',
+   why:'The number of rivers is a whole-number count.'},
+  {text:'3 weather stations',type:'int',
+   why:'The number of stations is a whole number.'},
+  {text:'25 buildings',type:'int',
+   why:'Buildings can be counted using an integer.'},
+  {text:'-8 degrees (change)',type:'int',
+   why:'Negative whole numbers are still integers.'},
+  {text:'2 volcanoes',type:'int',
+   why:'The number of volcanoes is a count.'},
+
+  {text:'36.5 °C',type:'float',
+   why:'Temperature is a measurement with a decimal.'},
+  {text:'14.75 mm rainfall',type:'float',
+   why:'Rainfall is a numerical measurement.'},
+  {text:'125.8 m elevation',type:'float',
+   why:'Elevation is a measurement.'},
+  {text:'0.62 NDVI',type:'float',
+   why:'NDVI is represented by a decimal value.'},
+  {text:'7.35 km river length',type:'float',
+   why:'River length is a measurement.'},
+
+  {text:'Flooded = True',type:'bool',
+   why:'Flooded status has a True or False value.'},
+  {text:'Rain Today = False',type:'bool',
+   why:'Whether it rained is a Yes/No question.'},
+  {text:'Protected Area = True',type:'bool',
+   why:'Protected status is a Boolean.'},
+  {text:'Road Closed = False',type:'bool',
+   why:'A road can be open or closed.'},
+  {text:'Cloud Present = True',type:'bool',
+   why:'Cloud presence can be True or False.'}
+];
+
+let score=0;
+let attempts=0;
+let correct=0;
+let selected=null;
+let dragged=null;
+
+function shuffle(array) {
+  return [...array].sort(()=>Math.random()-.5);
+}
+
+function startGame() {
+  const bank=document.getElementById('itemBank');
+  bank.innerHTML='';
+
+  document.querySelectorAll('.category .items').forEach(box =>
+    box.innerHTML='');
+
+  selected=null;
+  shuffle(questions).forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.textContent=q.text;
+    card.dataset.type=q.type;
+    card.dataset.why=q.why;
+    card.draggable=true;
+
+    card.addEventListener('click',()=>selectCard(card));
+
+    card.addEventListener('dragstart',()=>{
+      dragged=card;
+      selected=card;
+    });
+
+    bank.appendChild(card);
+  });
+
+  updateScore();
+}
+
+function selectCard(card) {
+  if(card.classList.contains('correct')) return;
+
+  document.querySelectorAll('.card').forEach(c =>
+    c.classList.remove('selected'));
+
+  selected=card;
+  card.classList.add('selected');
+
+  document.getElementById('gameMessage').textContent =
+    'Selected: '+card.textContent+
+    '. Now choose the correct category.';
+}
+
+document.querySelectorAll('.category').forEach(box=>{
+
+  box.addEventListener('dragover',e=>{
+    e.preventDefault();
+    box.classList.add('over');
+  });
+
+  box.addEventListener('dragleave',()=>{
+    box.classList.remove('over');
+  });
+
+  box.addEventListener('drop',e=>{
+    e.preventDefault();
+    box.classList.remove('over');
+    if(dragged) placeCard(dragged,box);
+  });
+
+  box.addEventListener('click',()=>{
+    if(selected) placeCard(selected,box);
+  });
+
+});
+
+function placeCard(card,box) {
+
+  if(card.classList.contains('correct')) return;
+
+  attempts++;
+
+  const feedback=document.getElementById('gameFeedback');
+
+  if(card.dataset.type===box.dataset.type) {
+
+    card.classList.remove('selected','wrong');
+    card.classList.add('correct');
+    box.querySelector('.items').appendChild(card);
+
+    correct++;
+    score+=5;
+
+    feedback.className='feedback good';
+    feedback.textContent='✓ Correct! '+card.dataset.why;
+
+    card.draggable=false;
+    selected=null;
+    dragged=null;
+
+  } else {
+
+    card.classList.add('wrong');
+
+    feedback.className='feedback bad';
+    feedback.textContent='Not quite! Think about whether the value is text, a whole number, a decimal measurement or a True/False answer. Try again.';
+
+    setTimeout(()=>card.classList.remove('wrong'),600);
+  }
+
+  updateScore();
+
+  if(correct===questions.length) {
+    feedback.className='feedback good';
+    feedback.innerHTML='<h3>🎉 Congratulations!</h3>'+
+      'You have correctly classified all 20 GIS examples!'+
+      '<br>Your score: '+score+' points.';
+  }
+}
+
+function updateScore() {
+  document.getElementById('score').textContent=score;
+  document.getElementById('correctCount').textContent=correct;
+  document.getElementById('attempts').textContent=attempts;
+  document.getElementById('remaining').textContent=20-correct;
+  document.getElementById('progress').style.width=
+    (correct/20*100)+'%';
+}
+
+function restartGame() {
+  score=0;
+  attempts=0;
+  correct=0;
+  document.getElementById('gameFeedback').className='feedback';
+  startGame();
+}
+
+
+// PYTHON TYPE INSPECTOR
+
+const values = {
+  city:{value:'"Abuja"',type:'str',
+    explanation:'Text enclosed in quotation marks.'},
+  count:{value:'25',type:'int',
+    explanation:'A whole number without a decimal point.'},
+  elevation:{value:'125.8',type:'float',
+    explanation:'A number containing a decimal point.'},
+  rain:{value:'True',type:'bool',
+    explanation:'A Boolean value, without quotation marks.'},
+  quoted:{value:'"25"',type:'str',
+    explanation:'Although it looks like a number, quotation marks make it a string.'},
+  false:{value:'False',type:'bool',
+    explanation:'False is a Boolean value.'},
+  negative:{value:'-12',type:'int',
+    explanation:'Negative whole numbers are integers.'},
+  scientific:{value:'100e9',type:'float',
+    explanation:'Scientific notation represents a floating-point number.'}
+};
+
+function inspectValue() {
+  const v=values[document.getElementById('pythonValue').value];
+
+  document.getElementById('typeOutput').innerHTML=
+    '<strong>Python expression:</strong><br>'+
+    'type('+v.value+')<br><br>'+
+    '<strong>Result:</strong> '+v.type+
+    '<br><br>'+v.explanation;
+}
+
+function checkLab(button,type) {
+  const feedback=document.getElementById('labFeedback');
+  const correct=type==='str';
+
+  feedback.className='feedback '+(correct?'good':'bad');
+  feedback.textContent=correct?
+    '✓ Correct! "Flooded" is enclosed in quotation marks, so it is a string.':
+    'Not quite. Remember that quotation marks indicate a string.';
+}
+
+
+// STRING EXPLORER
+
+function exploreString() {
+  const s=document.getElementById('stringInput').value;
+
+  let output='<strong>String:</strong> "'+
+    s.replace(/</g,'&lt;').replace(/>/g,'&gt;')+
+    '"<br><strong>Length:</strong> '+s.length+' characters<br>';
+
+  if(s.length>0) {
+    output+='<strong>First character:</strong> '+
+      'string[0] = "'+s[0]+'"<br>';
+
+    output+='<strong>Last character:</strong> '+
+      'string['+(s.length-1)+'] = "'+
+      s[s.length-1]+'"';
+  } else {
+    output+='Enter some text to explore indexing.';
+  }
+
+  document.getElementById('stringOutput').innerHTML=output;
+}
+
+
+// MATHEMATICS
+
+function calculate() {
+  const a=Number(document.getElementById('numberA').value);
+  const b=Number(document.getElementById('numberB').value);
+  const op=document.getElementById('operator').value;
+
+  if(!Number.isFinite(a)||!Number.isFinite(b)) {
+    document.getElementById('mathOutput').textContent=
+      'Please enter valid numbers.';
+    return;
+  }
+
+  if(op==='/'&&b===0) {
+    document.getElementById('mathOutput').textContent=
+      'You cannot divide by zero.';
+    return;
+  }
+
+  let result;
+
+  switch(op) {
+    case '+':result=a+b;break;
+    case '-':result=a-b;break;
+    case '*':result=a*b;break;
+    case '/':result=a/b;break;
+  }
+
+  document.getElementById('mathOutput').innerHTML=
+    '<strong>Result:</strong> '+result+
+    '<br><strong>Python type:</strong> '+
+    (op==='/'||!Number.isInteger(result)?'float':'int');
+}
+
+
+// GIS ATTRIBUTE TABLE
+
+function checkGIS() {
+  const answers=document.querySelectorAll('.gis-answer');
+  let total=0;
+  let completed=0;
+
+  answers.forEach(a=>{
+    if(a.value) {
+      completed++;
+      if(a.value===a.dataset.answer) total++;
+    }
+  });
+
+  const feedback=document.getElementById('gisFeedback');
+  feedback.className='feedback '+(total===8?'good':'bad');
+
+  feedback.textContent=total+' out of 8 correct. '+
+    (completed<8?'You have answered '+completed+
+    ' questions. Complete the remaining fields.':
+    total===8?'Excellent GIS data classification!':
+    'Review the learning notes and try again.');
+}
+
+
+// FINAL QUIZ
+
+const quiz = [
+  {
+    q:'Which Python expression represents the name of a river?',
+    options:['river = Niger','river = "Niger"','river = True','river = 25.5'],
+    answer:1,
+    why:'Names and text should be stored as strings.'
+  },
+  {
+    q:'What is the data type of "250"?',
+    options:['int','float','str','bool'],
+    answer:2,
+    why:'Quotation marks make it a string, even though it looks like a number.'
+  },
+  {
+    q:'Which data type is best for counting buildings?',
+    options:['str','bool','float','int'],
+    answer:3,
+    why:'Building counts are whole numbers.'
+  },
+  {
+    q:'Which data type is appropriate for rainfall of 25.75 mm?',
+    options:['float','str','bool','int'],
+    answer:0,
+    why:'Rainfall is a measurement with a decimal value.'
+  },
+  {
+    q:'Which is a valid Boolean value in Python?',
+    options:['"True"','true','True','"False"'],
+    answer:2,
+    why:'Python Boolean values are True and False, with capital first letters and no quotation marks.'
+  },
+  {
+    q:'What is the result of len("GIS")?',
+    options:['2','3','4','GIS'],
+    answer:1,
+    why:'G, I and S are three characters.'
+  },
+  {
+    q:'What is "building"[0]?',
+    options:['u','b','g','building'],
+    answer:1,
+    why:'Python indexing begins at zero.'
+  },
+  {
+    q:'What is type(100e9)?',
+    options:['str','int','bool','float'],
+    answer:3,
+    why:'Scientific notation using e produces a floating-point number.'
+  },
+  {
+    q:'Which value represents a negative integer?',
+    options:['-15','-15.5','"-15"','False'],
+    answer:0,
+    why:'-15 is a whole number, so it is an integer.'
+  },
+  {
+    q:'Which GIS question is best represented by a Boolean?',
+    options:[
+      'What is the road name?',
+      'How long is the road?',
+      'Is the road one-way?',
+      'How many roads are there?'
+    ],
+    answer:2,
+    why:'A one-way road question has a True or False answer.'
+  }
+];
+
+let quizIndex=0;
+let quizScore=0;
+let quizAnswered=false;
+
+function renderQuiz() {
+  const q=quiz[quizIndex];
+
+  document.getElementById('quizArea').innerHTML=
+    '<p><strong>Question '+(quizIndex+1)+' of '+quiz.length+
+    '</strong></p><h3>'+q.q+'</h3>'+
+    q.options.map((o,i)=>
+      '<button class="quiz-option" onclick="answerQuiz('+i+',this)">'+
+      String.fromCharCode(65+i)+'. '+o+'</button>'
+    ).join('');
+
+  document.getElementById('quizFeedback').className='feedback';
+
+  document.getElementById('nextQuiz').textContent=
+    quizIndex===quiz.length-1?'Finish Quiz':'Next Question →';
+
+  document.getElementById('nextQuiz').disabled=true;
+}
+
+function answerQuiz(choice,button) {
+  if(quizAnswered) return;
+
+  quizAnswered=true;
+
+  const q=quiz[quizIndex];
+  const buttons=document.querySelectorAll('#quizArea button');
+
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer) b.classList.add('right');
+    if(i===choice&&i!==q.answer) b.classList.add('incorrect');
+  });
+
+  const correct=choice===q.answer;
+
+  if(correct) quizScore++;
+
+  const feedback=document.getElementById('quizFeedback');
+
+  feedback.className='feedback '+(correct?'good':'bad');
+  feedback.textContent=(correct?'✓ Correct! ':'Incorrect. ')+q.why;
+
+  document.getElementById('nextQuiz').disabled=false;
+}
+
+function nextQuestion() {
+  if(!quizAnswered) return;
+
+  quizIndex++;
+  quizAnswered=false;
+
+  if(quizIndex>=quiz.length) {
+    document.getElementById('quizArea').innerHTML=
+      '<h2>🎉 Quiz completed!</h2>'+
+      '<h3>Your score: '+quizScore+'/'+quiz.length+'</h3>'+
+      '<p>'+(quizScore>=8?'Excellent work! You understand the basics of Python data types.':
+      'Good effort! Revisit the learning section and try again.')+'</p>';
+
+    document.getElementById('quizFeedback').className='feedback good';
+    document.getElementById('quizFeedback').textContent=
+      'You have completed the GIS Python knowledge check.';
+
+    document.getElementById('nextQuiz').textContent='Restart Quiz';
+    document.getElementById('nextQuiz').disabled=false;
+
+    document.getElementById('nextQuiz').onclick=()=>{
+      quizIndex=0;
+      quizScore=0;
+      quizAnswered=false;
+      document.getElementById('nextQuiz').onclick=nextQuestion;
+      renderQuiz();
+    };
+    return;
+  }
+
+  renderQuiz();
+}
+
+
+// INITIALISE
+
+startGame();
+inspectValue();
+exploreString();
+renderQuiz();
+
+</script>
+
+</body>
+</html>
