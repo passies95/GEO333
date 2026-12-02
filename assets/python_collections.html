@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python Collections for GIS – Live</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#26374a;--navy:#183153;--blue:#2878b5;--soft:#edf4fa;--line:#c9d5e0;--green:#21865b;--red:#cf4848;--orange:#d68a2d;--purple:#7555a5;--code:#eaf0f6;--codeink:#173e65}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#dbe6f0;--navy:#9fc7ee;--blue:#4a9ad8;--soft:#1f2f40;--line:#3a4c5e;--code:#243546;--codeink:#bfe0ff}}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.55}
+header{background:linear-gradient(120deg,#183153,#2878b5);color:#fff;text-align:center;padding:26px 15px}
+header h1{margin:0 0 6px;font-size:1.9rem}header p{margin:4px 0 14px}
+.cta{background:#f0a92f;color:#1b2a3a;border:0;border-radius:30px;padding:13px 26px;font-size:1.05rem;font-weight:bold;cursor:pointer}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);z-index:10;box-shadow:0 2px 5px #0002}
+nav button{border:0;border-radius:7px;padding:11px 16px;background:var(--soft);color:var(--navy);font-weight:bold;cursor:pointer}
+nav button.active{background:var(--blue);color:#fff}
+nav button.lab:not(.active){outline:2px solid #f0a92f}
+main{max-width:1100px;margin:22px auto;padding:0 14px}
+.section{display:none}.section.active{display:block}
+.panel{background:var(--card);padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+h2{color:var(--navy);margin-top:0}h3{color:var(--blue)}
+code{background:var(--code);padding:3px 6px;border-radius:4px;font-family:monospace;color:var(--codeink)}
+.example{background:var(--soft);padding:12px;border-left:4px solid var(--blue);border-radius:5px;margin:12px 0;overflow-wrap:anywhere;font-family:monospace;font-size:.93rem;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tcard{border:2px solid var(--line);border-radius:10px;padding:16px}.tcard h3{margin-top:0}
+.t1{border-top:5px solid var(--blue)}.t2{border-top:5px solid var(--purple)}.t3{border-top:5px solid var(--green)}
+.action{background:var(--blue);color:#fff;border:0;padding:11px 18px;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
+.try{background:#f0a92f;color:#1b2a3a}
+.mini{background:var(--soft);color:var(--navy);border:0;padding:9px 13px;border-radius:7px;cursor:pointer;font-weight:bold;margin:4px 4px 4px 0;font-family:monospace;font-size:.85rem}
+.mini:hover{background:var(--blue);color:#fff}
+select,input[type=text],input[type=number]{padding:10px;border:1px solid var(--line);border-radius:6px;font-size:16px;background:var(--card);color:var(--ink);max-width:100%;margin:4px 2px}
+.lab-box{border:2px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.story{background:var(--soft);border-radius:8px;padding:10px 14px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label{font-weight:bold}
+
+/* ---------- range slider ---------- */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;max-width:480px;height:8px;
+  border-radius:5px;
+  background:linear-gradient(to right,var(--blue),var(--purple));
+  outline:none;margin:12px 6px;cursor:pointer;flex:1 1 200px;
+}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 2px 6px #0003;cursor:grab;
+}
+input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.1)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 2px 6px #0003;cursor:grab;
+}
+
+/* ---------- LIST slots ---------- */
+.slots{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0;align-items:flex-end;min-height:70px}
+.slotwrap{display:flex;flex-direction:column;align-items:center;transition:.3s}
+.idx{font-size:12px;color:var(--blue);font-weight:bold;font-family:monospace;line-height:1.4}
+.nidx{font-size:12px;color:var(--purple);font-weight:bold;font-family:monospace;line-height:1.4}
+.slot{border:3px solid var(--blue);border-radius:8px;background:var(--card);padding:12px 10px;min-width:78px;text-align:center;font-family:monospace;font-weight:bold;color:var(--ink);transition:.25s;font-size:.9rem}
+.slot.highlight{
+  background:#f0a92f;border-color:#f0a92f;color:#1b2a3a;
+  transform:translateY(-9px) scale(1.05);
+  box-shadow:0 6px 18px #f0a92f66;
+  animation:pulseGlow 1.6s infinite;
+}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 6px 18px #f0a92f66}
+  50%{box-shadow:0 6px 26px #f0a92f99}
+}
+.slot.shift{animation:slidein .45s ease-out}
+@keyframes slidein{from{transform:translateX(24px);opacity:.2}to{transform:translateX(0);opacity:1}}
+.emptylist{padding:16px;border:3px dashed var(--line);border-radius:8px;font-family:monospace;opacity:.7}
+
+/* ---------- DICT cubbies ---------- */
+.cubbies{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.cube{border:3px solid var(--green);border-radius:10px;overflow:hidden;background:var(--card);transition:.25s}
+.cube .key{background:var(--green);color:#fff;padding:6px 10px;font-family:monospace;font-weight:bold;font-size:.88rem;text-align:center}
+.cube .val{padding:15px 10px;font-family:monospace;color:var(--ink);text-align:center;font-size:1rem;word-break:break-word}
+.cube.flash{transform:scale(1.08);box-shadow:0 0 0 5px #f0a92f88}
+.cube.missing{border-color:var(--red);border-style:dashed;opacity:.7}
+.cube.missing .key{background:var(--red)}
+.cube.missing .val{color:var(--red);font-style:italic}
+
+/* ---------- TUPLE comparison ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media(max-width:600px){.compare{grid-template-columns:1fr}}
+.tuple-sealed{border:4px dashed var(--purple);border-radius:14px;padding:18px;background:repeating-linear-gradient(45deg,transparent,transparent 9px,#7555a514 9px,#7555a514 18px);text-align:center;transition:.15s}
+.list-mutable{border:4px solid var(--blue);border-radius:14px;padding:18px;background:var(--card);text-align:center;transition:.15s}
+.compare .items{font-family:monospace;font-size:1.2rem;font-weight:bold;margin-top:8px;word-break:break-all}
+.compare .label{font-size:.78rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-top:8px}
+.tuple-sealed .label{color:var(--purple)}
+.list-mutable .label{color:var(--blue)}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.flash-green{animation:flashGreen .65s}
+@keyframes flashGreen{0%{box-shadow:0 0 0 0 #21865bcc}50%{box-shadow:0 0 0 10px #21865b44}100%{box-shadow:0 0 0 0 #21865b00}}
+
+/* ---------- GEOJSON tree ---------- */
+.tree{font-family:monospace;font-size:.88rem;margin:12px 0;overflow-x:auto}
+.tnode{padding:7px 10px;border-radius:6px;margin:3px 0;border-left:4px solid var(--line);white-space:nowrap;transition:.25s}
+.tnode.sel{background:#f0a92f33;border-left-color:#f0a92f;font-weight:bold;transform:translateX(4px)}
+.tnode .tag{font-size:.72rem;padding:2px 7px;border-radius:20px;color:#fff;margin-left:8px;font-family:Arial,sans-serif;font-weight:bold}
+.tag.t-list{background:var(--blue)}.tag.t-tuple{background:var(--purple)}.tag.t-dict{background:var(--green)}.tag.t-str{background:var(--orange)}.tag.t-int{background:#8a6d3b}
+
+/* ---------- feedback & quiz ---------- */
+.feedback{padding:13px;border-radius:8px;margin:12px 0;display:none}
+.feedback.good{display:block;background:#e4f5eb;color:#17643e}
+.feedback.bad{display:block;background:#fbe8e8;color:#9b3030}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .feedback.good{background:#12341f;color:#8fe0b0}:root:not([data-theme="light"]) .feedback.bad{background:#3a1a1a;color:#f0a0a0}}
+.quiz-option{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:13px;margin:8px 0;border-radius:7px;cursor:pointer;font-size:1rem}
+.quiz-option:hover{border-color:var(--blue)}
+.quiz-option.right{background:#dff3e6;color:#17643e;border-color:var(--green)}
+.quiz-option.incorrect{background:#fbe5e5;color:#9b3030;border-color:var(--red)}
+table{border-collapse:collapse;width:100%;text-align:left;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:9px}
+footer{text-align:center;padding:25px;opacity:.7}
+@media(max-width:600px){header h1{font-size:1.35rem}nav button{padding:9px;font-size:13px}.panel{padding:15px}.slot{min-width:60px;padding:10px 6px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗂️ Python Collections for GIS</h1>
+  <p>Lists · Tuples · Dictionaries — drag the controls, watch Python react</p>
+  <button class="cta" onclick="showTab('lab')">🧪 Jump to the Live Lab</button>
+</header>
+<nav>
+  <button id="b-learn" class="active" onclick="showTab('learn')">📖 Learn</button>
+  <button id="b-lab" class="lab" onclick="showTab('lab')">🧪 Hands-on Lab</button>
+  <button id="b-quiz" onclick="showTab('quiz')">🧠 Quiz</button>
+</nav>
+<main>
+
+<!-- ============================= LEARN ============================= -->
+<div id="learn" class="section active">
+<div class="panel">
+  <h2>🎯 The big picture</h2>
+  <p>Three containers, three personalities. The question is never "which is best?" — it's <strong>what kind of thing am I storing?</strong></p>
+  <div class="grid">
+    <div class="tcard t1"><h3>📋 List — numbered slots</h3><p>Ordered, and you can add, remove and swap. The first value you add sits in slot <strong>0</strong>.</p>
+      <div class="slots" style="margin:10px 0"><div class="slotwrap"><div class="idx">0</div><div class="slot">A</div></div><div class="slotwrap"><div class="idx">1</div><div class="slot">B</div></div><div class="slotwrap"><div class="idx">2</div><div class="slot">C</div></div></div>
+      <code>["A", "B", "C"]</code></div>
+    <div class="tcard t2"><h3>📦 Tuple — sealed box</h3><p>Ordered, but nothing inside can ever change. Great for coordinates.</p>
+      <div class="tuple-sealed" style="margin:10px 0;padding:12px"><div style="font-size:1.3rem">🔒</div><div class="items">(36.78, -1.31)</div></div>
+      <code>(36.78, -1.31)</code></div>
+    <div class="tcard t3"><h3>🗄️ Dictionary — labelled cubbies</h3><p>Look things up by <strong>name</strong>, not by position.</p>
+      <div class="cubbies" style="grid-template-columns:1fr;margin:10px 0">
+        <div class="cube"><div class="key">"name"</div><div class="val" style="padding:8px">"Bariga"</div></div>
+        <div class="cube"><div class="key">"pop"</div><div class="val" style="padding:8px">200000</div></div>
+      </div>
+      <code>{"name": "Bariga", "pop": 200000}</code></div>
+  </div>
+  <p class="story">💡 Each panel below opens a <em>live experiment</em> in the Lab — a slider or input that makes the diagram react as you drag or type.</p>
+</div>
+
+<div class="panel">
+  <h2>📋 1. Lists — numbered slots</h2>
+  <p>A list is a row of slots. Each slot has a number (the <strong>index</strong>). The first value you add is <strong>0 places from the start</strong>. The last slot can also be reached as <code>-1</code>.</p>
+  <div class="slots">
+    <div class="slotwrap"><div class="idx">0</div><div class="slot">"Maitama"</div><div class="nidx">-4</div></div>
+    <div class="slotwrap"><div class="idx">1</div><div class="slot">"Wuse"</div><div class="nidx">-3</div></div>
+    <div class="slotwrap"><div class="idx">2</div><div class="slot">"Garki"</div><div class="nidx">-2</div></div>
+    <div class="slotwrap"><div class="idx">3</div><div class="slot">"Asokoro"</div><div class="nidx">-1</div></div>
+  </div>
+  <div class="example">districts = ["Maitama", "Wuse", "Garki", "Asokoro"]
+districts[0]    →  'Maitama'
+districts[-1]   →  'Asokoro'   # last slot, counted backwards</div>
+  <h3>Deleting a slot — the renumbering trap</h3>
+  <p>Delete a slot and everything to its right <strong>slides left and gets a new number</strong>:</p>
+  <div class="example">del districts[1]
+
+#  0          1       2          3
+# [Maitama] [Wuse] [Garki] [Asokoro]
+#             ↓ deleted
+#  0          1        2
+# [Maitama] [Garki] [Asokoro]
+#              ↑        ↑
+#           was 2    was 3</div>
+  <p class="story">⚠️ <strong>Note</strong> "Garki" used to be index 2 and is now index 1. Delete from a list inside a loop and you will silently skip items.</p>
+  <button class="action try" onclick="showTab('lab','lab-list')">🧪 Open the live index slider →</button>
+</div>
+
+<div class="panel">
+  <h2>📦 2. Tuples — the sealed box</h2>
+  <p>A tuple is a box riveted shut. You can read it, unpack it, pass it around — but you can <strong>never</strong> swap, add or remove a value.</p>
+  <div class="sealed" style="border:4px dashed var(--purple);border-radius:14px;padding:18px;background:repeating-linear-gradient(45deg,transparent,transparent 9px,#7555a514 9px,#7555a514 18px);text-align:center;margin:14px 0">
+    <div style="font-size:1.6rem">🔒</div>
+    <div class="items" style="font-family:monospace;font-size:1.2rem;font-weight:bold;margin-top:8px">(36.78, -1.31)</div>
+    <div style="font-size:.78rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:var(--purple);margin-top:8px">lon · lat — locked</div>
+  </div>
+  <h3>Why seal a coordinate?</h3>
+  <p>A coordinate is <strong>order-dependent</strong> — swap lon and lat and your feature teleports. A tuple makes that mistake impossible.</p>
+  <div class="example">point = (36.78, -1.31)
+point[0]          →  36.78   ✅ reading
+lon, lat = point             ✅ unpacking
+point[0] = 0.0    →  TypeError ❌ cannot assign
+point.append(5)   →  AttributeError ❌ no slots to add</div>
+  <button class="action try" onclick="showTab('lab','lab-tuple')">🧪 Try the seal — drag to corrupt →</button>
+</div>
+
+<div class="panel">
+  <h2>🗄️ 3. Dictionaries — labelled cubbies</h2>
+  <p>A dictionary doesn't number its slots — it <strong>labels</strong> them. Each cube has a <em>key</em> on the front and a <em>value</em> inside.</p>
+  <div class="cubbies">
+    <div class="cube"><div class="key">"name"</div><div class="val">"Bariga"</div></div>
+    <div class="cube"><div class="key">"population"</div><div class="val">200000</div></div>
+    <div class="cube"><div class="key">"LGA"</div><div class="val">"Shomolu"</div></div>
+  </div>
+  <div class="example">town = {"name": "Bariga", "population": 200000, "LGA": "Shomolu"}
+town["name"]        →  'Bariga'     ✅ found the cube
+town["area"]        →  KeyError     ❌ no such label
+town.get("area")    →  None         ✅ safe reach</div>
+  <p class="story">💡 Use <code>d["key"]</code> when you're sure the cube exists; use <code>d.get("key")</code> when the data is messy — which, in GIS, is most of the time.</p>
+  <button class="action try" onclick="showTab('lab','lab-dict')">🧪 Type a key and watch it light up →</button>
+</div>
+
+<div class="panel">
+  <h2>🌍 4. All three, inside one GeoJSON</h2>
+  <div class="example">import json
+data = json.load(open("neighborhoods.geojson"))
+
+type(data)                                  →  dict    🗄️
+data["features"]                            →  list    📋
+data["features"][0]                         →  dict    🗄️
+data["features"][0]["properties"]["name"]   →  "Bariga"
+data["features"][0]["geometry"]["coordinates"] →  [36.78, -1.31]  📋
+
+point = tuple(data["features"][0]["geometry"]["coordinates"])  📦
+lon, lat = point</div>
+  <p class="story">⚠️ <strong>Say it aloud:</strong> GeoJSON stores coordinates as arrays, so Python loads them as mutable lists. Sealing them into a tuple is a <strong>discipline you impose</strong> — that's the whole point of the tuple lesson.</p>
+  <button class="action try" onclick="showTab('lab','lab-geo')">🧪 Step through the tree →</button>
+</div>
+</div>
+
+<!-- ============================= LAB ============================= -->
+<div id="lab" class="section">
+<div class="panel">
+  <h2>🧪 Live Collections Lab</h2>
+  <p>Each lab has a <strong>continuous control</strong> — drag a slider or type a key — and the diagram updates on every change.</p>
+  <div class="row">
+    <button class="action" onclick="jump('lab-list')">📋 List slider</button>
+    <button class="action" onclick="jump('lab-dict')">🗄️ Dict typing</button>
+    <button class="action" onclick="jump('lab-tuple')">📦 Seal attempt</button>
+    <button class="action" onclick="jump('lab-geo')">🌍 Tree stepper</button>
+  </div>
+</div>
+
+<!-- LAB 1 : LIST -->
+<div class="panel lab-box" id="lab-list">
+  <h2>📋 Lab 1: Drag the index slider</h2>
+  <p>Move the slider and the slot it points at lights up. The readout shows the exact Python expression and result — including <strong>IndexError</strong> when you slide past the end.</p>
+  <div class="slots" id="listVis"></div>
+  <div class="row">
+    <label for="listSlider">index:</label>
+    <input type="range" id="listSlider" min="-5" max="4" value="0" step="1" oninput="listLive()">
+    <strong id="listIdxLabel" style="font-family:monospace">0</strong>
+  </div>
+  <div class="example" id="listOutput"></div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="lNewVal" placeholder="value to add" style="min-width:140px">
+    <button class="mini" onclick="listAppend()">append(v)</button>
+    <button class="mini" onclick="listInsert()">insert(i, v)</button>
+    <button class="mini" onclick="listPop()">pop(i)</button>
+    <button class="mini" onclick="listReset()">reset</button>
+  </div>
+  <div class="story" id="listNote">Drag the slider across the slots. Slide to either end to see IndexError. Then try append / pop and notice the range grow and shrink.</div>
+</div>
+
+<!-- LAB 2 : DICT -->
+<div class="panel lab-box" id="lab-dict">
+  <h2>🗄️ Lab 2: Type a key, watch a cube light up</h2>
+  <p>The cube labelled with what you typed will glow green. Type something that doesn't exist and a red ghost cube appears — that's the <strong>KeyError</strong>.</p>
+  <div class="cubbies" id="dictVis"></div>
+  <div class="row">
+    <input type="text" id="dictKeyInput" placeholder="type a key: name, population, county…" oninput="dictLive()" style="min-width:220px">
+    <input type="text" id="dictValInput" placeholder="value (for set)" style="min-width:130px">
+    <button class="mini" onclick="dictSetLive()">town[key] = value</button>
+    <button class="mini" onclick="dictDelLive()">del town[key]</button>
+    <button class="mini" onclick="dictReset()">reset</button>
+  </div>
+  <div class="example" id="dictOutput">Start typing above — the cube will light up.</div>
+</div>
+
+<!-- LAB 3 : TUPLE -->
+<div class="panel lab-box" id="lab-tuple">
+  <h2>📦 Lab 3: Drag to corrupt — tuple vs list</h2>
+  <p>Both containers start with the same coordinate. Drag the slider to try to overwrite it. The <strong>list</strong> obeys every time; the <strong>tuple</strong> refuses every time.</p>
+  <div class="compare">
+    <div class="tuple-sealed" id="tupleBox">
+      <div style="font-size:1.6rem">🔒</div>
+      <div class="items" id="tupleDisplay">(36.78, -1.31)</div>
+      <div class="label">tuple — sealed</div>
+    </div>
+    <div class="list-mutable" id="listCoordsBox">
+      <div style="font-size:1.6rem">📋</div>
+      <div class="items" id="listCoordsDisplay">[36.78, -1.31]</div>
+      <div class="label">list — mutable</div>
+    </div>
+  </div>
+  <div class="row">
+    <label for="tupSlider">try to set value to:</label>
+    <input type="range" id="tupSlider" min="-180" max="180" step="0.01" value="0" oninput="tupleLive()">
+    <strong id="tupValLabel" style="font-family:monospace">0.00</strong>
+  </div>
+  <div class="row">
+    <label for="tupIdx">which coordinate?</label>
+    <select id="tupIdx" onchange="tupleLive()">
+      <option value="0">index 0 (lon)</option>
+      <option value="1">index 1 (lat)</option>
+    </select>
+    <button class="mini" onclick="tupleReset()">reset both</button>
+  </div>
+  <div class="example" id="tupleOutput">Drag the slider — watch the list obey and the tuple refuse.</div>
+</div>
+
+<!-- LAB 4 : GEOJSON -->
+<div class="panel lab-box" id="lab-geo">
+  <h2>🌍 Lab 4: Slide through the GeoJSON</h2>
+  <p>Each step follows one line of real navigation into a loaded <code>neighborhoods.geojson</code>. The current line is highlighted and the readout shows what Python returns.</p>
+  <div class="tree" id="tree"></div>
+  <div class="row">
+    <label for="geoSlider">step:</label>
+    <input type="range" id="geoSlider" min="0" max="8" value="0" step="1" oninput="geoLive()">
+    <strong id="geoStepLabel" style="font-family:monospace">1 / 9</strong>
+  </div>
+  <div class="example" id="geoOutput"></div>
+</div>
+</div>
+
+<!-- ============================= QUIZ ============================= -->
+<div id="quiz" class="section">
+  <div class="panel">
+    <h2>🧠 Collections Knowledge Check</h2>
+    <div id="quizBox"></div>
+    <div id="qFeed" class="feedback"></div>
+    <button class="action" id="qNext" onclick="nextQ()">Next Question →</button>
+  </div>
+</div>
+</main>
+<footer>🌍 GIS Python Learning Resource</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function showTab(t, sub){
+  ['learn','lab','quiz'].forEach(x=>{
+    $(x).classList.toggle('active', x===t);
+    $('b-'+x).classList.toggle('active', x===t);
+  });
+  window.scrollTo(0,0);
+  if(sub) setTimeout(()=>jump(sub), 60);
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+}
+function jump(id){ const el=$(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtVal(v){ return typeof v === 'number' ? String(v) : '"'+esc(v)+'"'; }
+function reprList(a){ return '[' + a.map(x=> typeof x==='number' ? x : '"'+x+'"').join(', ') + ']'; }
+
+/* ============================================================
+   LAB 1 — LIST with live index slider
+   ============================================================ */
+let LIST = ["Maitama","Wuse","Garki","Asokoro"];
+
+function renderListSlots(){
+  if(LIST.length === 0){
+    $('listVis').innerHTML = '<div class="emptylist">[]   — the list is empty</div>';
+    return;
+  }
+  let h = '';
+  LIST.forEach((v,i)=>{
+    h += '<div class="slotwrap" data-i="'+i+'">'
+      +  '<div class="idx">'+i+'</div>'
+      +  '<div class="slot">'+esc(v)+'</div>'
+      +  '<div class="nidx">'+(i-LIST.length)+'</div>'
+      +  '</div>';
+  });
+  $('listVis').innerHTML = h;
+}
+
+function updateListSlider(){
+  const n = LIST.length;
+  const s = $('listSlider');
+  if(n === 0){
+    s.disabled = true; s.min = 0; s.max = 0; s.value = 0;
+  } else {
+    s.disabled = false;
+    s.min = -(n+1);
+    s.max = n;
+    let v = +s.value;
+    if(v < s.min) v = s.min;
+    if(v > s.max) v = s.max;
+    s.value = v;
+  }
+  listLive();
+}
+
+function listLive(){
+  const n = LIST.length;
+  const i = +$('listSlider').value;
+  $('listIdxLabel').textContent = i;
+  document.querySelectorAll('#listVis .slot').forEach(el=>el.classList.remove('highlight'));
+
+  if(n === 0){
+    $('listOutput').textContent = '>>> districts\n[]\n\nIndexError: list index out of range';
+    return;
+  }
+  const actual = i < 0 ? n + i : i;
+  const valid = actual >= 0 && actual < n;
+
+  if(valid){
+    const el = document.querySelector('#listVis .slotwrap[data-i="'+actual+'"] .slot');
+    if(el) el.classList.add('highlight');
+    const negNote = (i < 0) ? '\n  # resolved to slot ' + actual + ' counting from the left' : '';
+    $('listOutput').textContent = '>>> districts[' + i + ']\n' + JSON.stringify(LIST[actual]) + negNote;
+  } else {
+    $('listOutput').textContent = '>>> districts[' + i + ']\nIndexError: list index out of range\n  # valid range: ' + (-n) + ' to ' + (n-1);
+  }
+}
+
+function listAppend(){
+  const v = $('lNewVal').value.trim();
+  if(!v){ alert('Type a value in the box first.'); return; }
+  const oldLen = LIST.length;
+  LIST.push(v);
+  renderListSlots();
+  updateListSlider();
+  // flash the new slot
+  const el = document.querySelector('#listVis .slotwrap[data-i="'+(LIST.length-1)+'"] .slot');
+  if(el){ el.classList.add('shift'); setTimeout(()=>el.classList.remove('shift'),500); }
+  $('listNote').textContent = 'append("'+v+'") added a slot at index '+(LIST.length-1)+'. The slider range grew from '+(-(oldLen+1))+'…'+(oldLen-1)+' to '+(-(LIST.length+1))+'…'+(LIST.length-1)+'.';
+  $('lNewVal').value = '';
+}
+
+function listInsert(){
+  const v = $('lNewVal').value.trim();
+  if(!v){ alert('Type a value in the box first.'); return; }
+  const n = LIST.length;
+  const i = +$('listSlider').value;
+  const actual = i < 0 ? n + i : i;
+  if(actual < 0 || actual > n){ alert('That index is out of range — slide to a valid slot first.'); return; }
+  LIST.splice(actual, 0, v);
+  renderListSlots();
+  updateListSlider();
+  document.querySelectorAll('#listVis .slotwrap').forEach(el=>{
+    el.style.animation = 'none'; void el.offsetWidth;
+    el.style.animation = 'slidein .45s';
+  });
+  $('listNote').textContent = 'insert('+i+', "'+v+'") pushed everything from slot '+actual+' to the right. Notice the renumbering.';
+  $('lNewVal').value = '';
+}
+
+function listPop(){
+  const n = LIST.length;
+  if(n === 0){ alert('The list is empty.'); return; }
+  const i = +$('listSlider').value;
+  const actual = i < 0 ? n + i : i;
+  if(actual < 0 || actual >= n){ alert('IndexError: that slot does not exist.'); return; }
+  const removed = LIST.splice(actual,1)[0];
+  renderListSlots();
+  updateListSlider();
+  document.querySelectorAll('#listVis .slotwrap').forEach(el=>{
+    el.style.animation = 'none'; void el.offsetWidth;
+    el.style.animation = 'slidein .45s';
+  });
+  $('listNote').textContent = 'pop('+i+') removed "'+removed+'" from slot '+actual+'. Everything to its right slid left and was renumbered.';
+}
+
+function listReset(){
+  LIST = ["Maitama","Wuse","Garki","Asokoro"];
+  renderListSlots();
+  $('listSlider').value = 0;
+  updateListSlider();
+  $('listNote').textContent = 'List reset. Drag the slider to explore.';
+}
+
+/* ============================================================
+   LAB 2 — DICT with live typing
+   ============================================================ */
+let DICT = {"name":"Bariga", "population":200000, "LGA":"Shomolu"};
+
+function renderDictCubbies(flashKey, ghostKey){
+  const keys = Object.keys(DICT);
+  let h = '';
+  keys.forEach(k=>{
+    const flash = (k === flashKey) ? ' flash' : '';
+    h += '<div class="cube'+flash+'"><div class="key">"'+esc(k)+'"</div><div class="val">'+fmtVal(DICT[k])+'</div></div>';
+  });
+  if(ghostKey && !keys.includes(ghostKey)){
+    h += '<div class="cube missing"><div class="key">"'+esc(ghostKey)+'"</div><div class="val">∅ no such cube</div></div>';
+  }
+  $('dictVis').innerHTML = h;
+  if(flashKey) setTimeout(()=>{
+    const el = document.querySelector('#dictVis .cube.flash');
+    if(el) el.classList.remove('flash');
+  }, 800);
+}
+
+function dictLive(){
+  const k = $('dictKeyInput').value.trim();
+  if(!k){
+    renderDictCubbies();
+    $('dictOutput').textContent = 'Start typing above — the matching cube will light up.';
+    return;
+  }
+  if(Object.prototype.hasOwnProperty.call(DICT, k)){
+    renderDictCubbies(k);
+    $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + ']\n' + fmtVal(DICT[k]) + '\n  # ✅ found the cube labelled "' + k + '"';
+  } else {
+    renderDictCubbies(null, k);
+    $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + ']\nKeyError: ' + JSON.stringify(k) + '\n  # ❌ no cube with that label. Use .get() to stay safe.';
+  }
+}
+
+function dictSetLive(){
+  const k = $('dictKeyInput').value.trim();
+  const vRaw = $('dictValInput').value.trim();
+  if(!k){ alert('Type a key first.'); return; }
+  if(!vRaw){ alert('Type a value to store.'); return; }
+  const num = Number(vRaw);
+  const v = (!isNaN(num) && vRaw !== '') ? num : vRaw;
+  DICT[k] = v;
+  renderDictCubbies(k);
+  $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + '] = ' + fmtVal(v) + '\n>>> town\n{' + Object.keys(DICT).map(kk=>'"'+kk+'": '+fmtVal(DICT[kk])).join(', ') + '}';
+  $('dictValInput').value = '';
+}
+
+function dictDelLive(){
+  const k = $('dictKeyInput').value.trim();
+  if(!k){ alert('Type a key first.'); return; }
+  if(!Object.prototype.hasOwnProperty.call(DICT, k)){
+    $('dictOutput').textContent = '>>> del town[' + JSON.stringify(k) + ']\nKeyError: ' + JSON.stringify(k);
+    return;
+  }
+  delete DICT[k];
+  renderDictCubbies();
+  $('dictOutput').textContent = '>>> del town[' + JSON.stringify(k) + ']\n>>> town\n{' + Object.keys(DICT).map(kk=>'"'+kk+'": '+fmtVal(DICT[kk])).join(', ') + '}';
+}
+
+function dictReset(){
+  DICT = {"name":"Bariga", "population":200000, "LGA":"Shomolu"};
+  $('dictKeyInput').value = '';
+  $('dictValInput').value = '';
+  renderDictCubbies();
+  $('dictOutput').textContent = 'Start typing above — the matching cube will light up.';
+}
+
+/* ============================================================
+   LAB 3 — TUPLE vs LIST, drag to corrupt
+   ============================================================ */
+const TUPLE_POINT = [36.78, -1.31];   // displayed only — never changes
+let LIST_COORDS  = [36.78, -1.31];    // actually mutates as you drag
+
+function tupleLive(){
+  const v = +$('tupSlider').value;
+  const idx = +$('tupIdx').value;
+  $('tupValLabel').textContent = v.toFixed(2);
+
+  // Attempt on the tuple → blocked. Tuple display never changes.
+  // Attempt on the list → succeeds.
+  LIST_COORDS[idx] = v;
+
+  $('tupleDisplay').textContent = '(' + TUPLE_POINT[0].toFixed(2) + ', ' + TUPLE_POINT[1].toFixed(2) + ')';
+  $('listCoordsDisplay').textContent = '[' + LIST_COORDS[0].toFixed(2) + ', ' + LIST_COORDS[1].toFixed(2) + ']';
+
+  // shake the tuple, flash the list
+  const tbox = $('tupleBox');
+  tbox.classList.remove('shake'); void tbox.offsetWidth; tbox.classList.add('shake');
+  setTimeout(()=>tbox.classList.remove('shake'), 500);
+
+  const lbox = $('listCoordsBox');
+  lbox.classList.remove('flash-green'); void lbox.offsetWidth; lbox.classList.add('flash-green');
+  setTimeout(()=>lbox.classList.remove('flash-green'), 700);
+
+  $('tupleOutput').textContent =
+    '>>> point[' + idx + '] = ' + v.toFixed(2) + '\n' +
+    "TypeError: 'tuple' object does not support item assignment\n" +
+    "  # the tuple is still (" + TUPLE_POINT[0].toFixed(2) + ", " + TUPLE_POINT[1].toFixed(2) + ")\n\n" +
+    '>>> coords[' + idx + '] = ' + v.toFixed(2) + '\n' +
+    '  # ✅ the list silently became [' + LIST_COORDS[0].toFixed(2) + ', ' + LIST_COORDS[1].toFixed(2) + ']\n\n' +
+    'That silent change is exactly what the tuple prevents.';
+}
+
+function tupleReset(){
+  LIST_COORDS = [36.78, -1.31];
+  $('tupSlider').value = 0;
+  $('tupIdx').value = 0;
+  tupleLive();
+  $('tupleOutput').textContent = 'Reset. Drag the slider again — the list will corrupt, the tuple won\'t.';
+}
+
+/* ============================================================
+   LAB 4 — GEOJSON navigation stepper
+   ============================================================ */
+const GEO_STEPS = [
+  {d:0, code:'data',                                 type:'dict',  val:'{...}',         note:'The whole FeatureCollection loads as a dict — labelled cubbies.'},
+  {d:1, code:'data["type"]',                         type:'str',   val:'"FeatureCollection"', note:'Reach into the "type" cube by its label.'},
+  {d:1, code:'data["features"]',                     type:'list',  val:'[3 features]',  note:'A LIST — numbered slots, 0-based.'},
+  {d:2, code:'features[0]',                          type:'dict',  val:'{...}',         note:'The first feature is a dict again.'},
+  {d:3, code:'features[0]["properties"]',            type:'dict',  val:'{...}',         note:'Its attributes are another dict.'},
+  {d:4, code:'features[0]["properties"]["name"]',    type:'str',   val:'"Bariga"',      note:'The actual value — reached through three cubbies and one slot.'},
+  {d:3, code:'features[0]["geometry"]',              type:'dict',  val:'{...}',         note:'Geometry is a dict too.'},
+  {d:4, code:'features[0]["geometry"]["coordinates"]', type:'list', val:'[36.78, -1.31]', note:'A list — therefore MUTABLE. Nothing stops you scrambling it.'},
+  {d:4, code:'tuple(coords)',                        type:'tuple', val:'(36.78, -1.31)', note:'Sealed. lon and lat can never be swapped or overwritten.'}
+];
+
+function renderTree(){
+  let h = '';
+  GEO_STEPS.forEach((n,i)=>{
+    h += '<div class="tnode" data-i="'+i+'" style="margin-left:'+(n.d*18)+'px" onclick="$(\'geoSlider\').value='+i+';geoLive()">'
+      +  esc(n.code)
+      +  '<span class="tag t-'+n.type+'">'+n.type+'</span>'
+      +  '</div>';
+  });
+  $('tree').innerHTML = h;
+}
+
+function geoLive(){
+  const i = +$('geoSlider').value;
+  const s = GEO_STEPS[i];
+  document.querySelectorAll('.tnode').forEach(el=>el.classList.remove('sel'));
+  const el = document.querySelector('.tnode[data-i="'+i+'"]');
+  if(el) el.classList.add('sel');
+  $('geoStepLabel').textContent = (i+1) + ' / ' + GEO_STEPS.length;
+  $('geoOutput').textContent =
+    '>>> ' + s.code + '\n' +
+    s.val + '\n\n' +
+    'type( ... )  →  ' + s.type + '\n\n' +
+    '💡 ' + s.note;
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+const Q = [
+  {q:'For districts = ["Maitama","Wuse","Garki"], what is districts[0]?',
+   o:['"Garki"','"Maitama"','"Wuse"','Error'], a:1,
+   w:'Counting starts at 0, so slot 0 holds the first value you added.'},
+  {q:'items = ["A","B","C","D"]. After del items[1], what is items[2]?',
+   o:['"C"','"D"','"B"','IndexError'], a:1,
+   w:'Deleting a slot makes everything to its right slide left and renumber. "D" moves from index 3 to 2.'},
+  {q:'For items = ["A","B","C"], what is items[-1]?',
+   o:['"A"','"B"','"C"','Error'], a:2,
+   w:'-1 means "one slot from the end", i.e. the last element.'},
+  {q:'Which collection is immutable?',
+   o:['list','dict','tuple','set'], a:2,
+   w:'A tuple is the sealed box — contents cannot be changed after creation.'},
+  {q:'point = (36.78, -1.31). What does point[0] = 0.0 do?',
+   o:['Sets longitude to 0.0','Raises TypeError','Returns None','Raises KeyError'], a:1,
+   w:"'tuple' object does not support item assignment — exactly the protection we want for coordinates."},
+  {q:'In a loaded GeoJSON, what is data["features"]?',
+   o:['a dict','a list','a tuple','a string'], a:1,
+   w:'It is a list of feature dicts — numbered slots, 0-based.'},
+  {q:'town = {"name": "Bariga"}. What is town["name"]?',
+   o:['0','"Bariga"','KeyError','None'], a:1,
+   w:'Dictionaries are looked up by label, not by position.'},
+  {q:'town = {"name": "Bariga"}. What is town.get("area")?',
+   o:['KeyError','0','None','""'], a:2,
+   w:'.get() returns None instead of crashing when the cube does not exist.'},
+  {q:'Best container for a coordinate that must never change?',
+   o:['list','dict','tuple','string'], a:2,
+   w:'A tuple locks lon and lat together so nobody can swap or overwrite them.'}
+];
+
+let qi = 0, qs = 0, answered = false;
+
+function renderQ(){
+  const q = Q[qi];
+  answered = false;
+  $('quizBox').innerHTML =
+      '<p><strong>Question ' + (qi+1) + ' of ' + Q.length + '</strong></p>'
+    + '<h3>' + q.q + '</h3>'
+    + q.o.map((o,i)=>'<button class="quiz-option" onclick="ans('+i+')">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
+  $('qFeed').className = 'feedback';
+  $('qNext').textContent = qi === Q.length-1 ? 'Finish Quiz' : 'Next Question →';
+  $('qNext').disabled = true;
+}
+
+function ans(c){
+  if(answered) return;
+  answered = true;
+  const q = Q[qi];
+  document.querySelectorAll('#quizBox .quiz-option').forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.a) b.classList.add('right');
+    if(i === c && i !== q.a) b.classList.add('incorrect');
+  });
+  const ok = c === q.a;
+  if(ok) qs++;
+  $('qFeed').className = 'feedback ' + (ok ? 'good' : 'bad');
+  $('qFeed').textContent = (ok ? '✓ Correct! ' : 'Incorrect. ') + q.w;
+  $('qNext').disabled = false;
+}
+
+function nextQ(){
+  if(qi >= Q.length){ qi = 0; qs = 0; renderQ(); return; }
+  qi++;
+  if(qi >= Q.length){
+    $('quizBox').innerHTML = '<h3>🎉 Quiz completed!</h3><p>Your score: ' + qs + '/' + Q.length + '</p>';
+    $('qFeed').className = 'feedback good';
+    $('qFeed').textContent = 'Well done! Revisit the Lab to practise any collection you missed.';
+    $('qNext').textContent = 'Restart Quiz';
+    $('qNext').disabled = false;
+    qi = Q.length;
+    return;
+  }
+  renderQ();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderListSlots();
+updateListSlider();
+renderDictCubbies();
+renderTree();
+geoLive();
+tupleLive();
+renderQ();
+
+const h = location.hash.slice(1);
+if(['learn','lab','quiz'].includes(h)) showTab(h);
+</script>
+</body>
+</html>
