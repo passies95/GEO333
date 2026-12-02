@@ -87,6 +87,57 @@ input[type=range]::-moz-range-thumb{
 .cube.missing .key{background:var(--red)}
 .cube.missing .val{color:var(--red);font-style:italic}
 
+/* ---------- LIVE DICT PRINT ---------- */
+.dict-print{
+  background:linear-gradient(135deg,var(--soft),var(--code));
+  color:var(--codeink);
+  padding:16px 18px;
+  border-radius:10px;
+  margin:14px 0;
+  border-left:5px solid var(--green);
+  font-family:monospace;
+  font-size:.95rem;
+  position:relative;
+  overflow-wrap:anywhere;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.dict-print .cmd{color:var(--blue);font-weight:bold;margin-bottom:8px;font-size:.85rem;letter-spacing:.3px}
+.dict-print .dict-line{font-size:1rem;line-height:1.9}
+.dict-print .kv{transition:background .3s}
+.dict-print .kv-flash{
+  background:#f0a92f;color:#1b2a3a;
+  padding:2px 6px;border-radius:4px;
+  display:inline-block;
+  animation:kvFlash 1.6s ease-out forwards;
+}
+@keyframes kvFlash{
+  0%{background:#f0a92f;box-shadow:0 0 0 6px #f0a92f99;transform:scale(1.05)}
+  50%{box-shadow:0 0 0 0 #f0a92f00}
+  100%{background:transparent;box-shadow:none;transform:scale(1)}
+}
+.dict-print .annotation{
+  margin-top:10px;
+  padding:8px 12px;
+  background:#f0a92f33;
+  border-left:3px solid #f0a92f;
+  border-radius:0 6px 6px 0;
+  font-size:.83rem;
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+.dict-print .meta{
+  margin-top:10px;
+  font-size:.72rem;
+  color:var(--ink);
+  opacity:.6;
+  font-family:Arial,sans-serif;
+}
+.dict-print.pulse{animation:dictPulse .9s ease-out}
+@keyframes dictPulse{
+  0%{box-shadow:0 0 0 8px #21865b44, inset 0 0 0 1px var(--line)}
+  100%{box-shadow:0 0 0 0 #21865b00, inset 0 0 0 1px var(--line)}
+}
+
 /* ---------- TUPLE comparison ---------- */
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
 @media(max-width:600px){.compare{grid-template-columns:1fr}}
@@ -147,7 +198,7 @@ footer{text-align:center;padding:25px;opacity:.7}
     <div class="tcard t2"><h3>📦 Tuple — sealed box</h3><p>Ordered, but nothing inside can ever change. Great for coordinates.</p>
       <div class="tuple-sealed" style="margin:10px 0;padding:12px"><div style="font-size:1.3rem">🔒</div><div class="items">(36.78, -1.31)</div></div>
       <code>(36.78, -1.31)</code></div>
-    <div class="tcard t3"><h3>🗄️ Dictionary — labelled cubbies</h3><p>Look things up by <strong>name</strong>, not by position.</p>
+    <div class="tcard t3"><h3>🗄️ Dictionary — labelled cubes</h3><p>Look things up by <strong>name</strong>, not by position.</p>
       <div class="cubbies" style="grid-template-columns:1fr;margin:10px 0">
         <div class="cube"><div class="key">"name"</div><div class="val" style="padding:8px">"Bariga"</div></div>
         <div class="cube"><div class="key">"pop"</div><div class="val" style="padding:8px">200000</div></div>
@@ -203,7 +254,7 @@ point.append(5)   →  AttributeError ❌ no slots to add</div>
 </div>
 
 <div class="panel">
-  <h2>🗄️ 3. Dictionaries — labelled cubbies</h2>
+  <h2>🗄️ 3. Dictionaries — labelled cubes</h2>
   <p>A dictionary doesn't number its slots — it <strong>labels</strong> them. Each cube has a <em>key</em> on the front and a <em>value</em> inside.</p>
   <div class="cubbies">
     <div class="cube"><div class="key">"name"</div><div class="val">"Bariga"</div></div>
@@ -214,7 +265,7 @@ point.append(5)   →  AttributeError ❌ no slots to add</div>
 town["name"]        →  'Bariga'     ✅ found the cube
 town["area"]        →  KeyError     ❌ no such label
 town.get("area")    →  None         ✅ safe reach</div>
-  <p class="story">💡 Use <code>d["key"]</code> when you're sure the cube exists; use <code>d.get("key")</code> when the data is messy — which, in GIS, is most of the time.</p>
+  <p class="story">💡 Use <code>d["key"]</code> when you're sure the cube exists; use <code>d.get("key")</code> when the data is messy — which, in GIS, is most of the time. Also note: <strong>adding a new key appends it at the end</strong>, and <strong>deleting one removes it entirely</strong> — Python preserves insertion order (3.7+).</p>
   <button class="action try" onclick="showTab('lab','lab-dict')">🧪 Type a key and watch it light up →</button>
 </div>
 
@@ -272,11 +323,16 @@ lon, lat = point</div>
 
 <!-- LAB 2 : DICT -->
 <div class="panel lab-box" id="lab-dict">
-  <h2>🗄️ Lab 2: Type a key, watch a cube light up</h2>
-  <p>The cube labelled with what you typed will glow green. Type something that doesn't exist and a red ghost cube appears — that's the <strong>KeyError</strong>.</p>
+  <h2>🗄️ Lab 2: Type a key, watch a cube light up — and the dict change</h2>
+  <p>The cube labelled with what you typed will glow green. Type something that doesn't exist and a red ghost cube appears — that's the <strong>KeyError</strong>. Below the cubes, the <strong>live <code>print(town)</code></strong> shows the actual dictionary and flashes the key that just changed.</p>
+
   <div class="cubbies" id="dictVis"></div>
+
+  <!-- ★ NEW: live dict print -->
+  <div class="dict-print" id="dictPrint"></div>
+
   <div class="row">
-    <input type="text" id="dictKeyInput" placeholder="type a key: name, population, county…" oninput="dictLive()" style="min-width:220px">
+    <input type="text" id="dictKeyInput" placeholder="type a key: name, population, LGA…" oninput="dictLive()" style="min-width:220px">
     <input type="text" id="dictValInput" placeholder="value (for set)" style="min-width:130px">
     <button class="mini" onclick="dictSetLive()">town[key] = value</button>
     <button class="mini" onclick="dictDelLive()">del town[key]</button>
@@ -427,7 +483,6 @@ function listAppend(){
   LIST.push(v);
   renderListSlots();
   updateListSlider();
-  // flash the new slot
   const el = document.querySelector('#listVis .slotwrap[data-i="'+(LIST.length-1)+'"] .slot');
   if(el){ el.classList.add('shift'); setTimeout(()=>el.classList.remove('shift'),500); }
   $('listNote').textContent = 'append("'+v+'") added a slot at index '+(LIST.length-1)+'. The slider range grew from '+(-(oldLen+1))+'…'+(oldLen-1)+' to '+(-(LIST.length+1))+'…'+(LIST.length-1)+'.';
@@ -477,9 +532,10 @@ function listReset(){
 }
 
 /* ============================================================
-   LAB 2 — DICT with live typing
+   LAB 2 — DICT with live typing AND live print(town)
    ============================================================ */
 let DICT = {"name":"Bariga", "population":200000, "LGA":"Shomolu"};
+let lastChange = null;   // {type:'add'|'update'|'delete'|'reset', key?, old?, new?}
 
 function renderDictCubbies(flashKey, ghostKey){
   const keys = Object.keys(DICT);
@@ -498,6 +554,41 @@ function renderDictCubbies(flashKey, ghostKey){
   }, 800);
 }
 
+/* ★ NEW — live print(town) view. flashKey optionally highlights one pair. */
+function renderDictPrint(flashKey){
+  const keys = Object.keys(DICT);
+  const entries = keys.map(k => {
+    const cls = (k === flashKey) ? ' kv-flash' : '';
+    return '<span class="kv'+cls+'">' + JSON.stringify(k) + ': ' + fmtVal(DICT[k]) + '</span>';
+  });
+
+  let annotation = '';
+  if(lastChange){
+    if(lastChange.type === 'add'){
+      annotation = '<div class="annotation">↑ appended at the <strong>end</strong> — insertion order is preserved</div>';
+    } else if(lastChange.type === 'update'){
+      annotation = '<div class="annotation">↑ updated <strong>in place</strong> — its position in the print is unchanged</div>';
+    } else if(lastChange.type === 'delete'){
+      annotation = '<div class="annotation">↑ removed ' + JSON.stringify(lastChange.key) + ' = ' + fmtVal(lastChange.old) + ' — the pair is gone from the print</div>';
+    } else if(lastChange.type === 'reset'){
+      annotation = '<div class="annotation">↑ reset to the original ' + keys.length + ' pairs</div>';
+    }
+  }
+
+  $('dictPrint').innerHTML =
+    '<div class="cmd">>>> print(town)</div>' +
+    '<div class="dict-line">{' + entries.join(', ') + '}</div>' +
+    annotation +
+    '<div class="meta">' + keys.length + ' key-value pair' + (keys.length === 1 ? '' : 's') + ' · insertion order preserved</div>';
+
+  // Pulse the whole box for delete/reset (nothing to flash inline)
+  if(lastChange && (lastChange.type === 'delete' || lastChange.type === 'reset')){
+    const box = $('dictPrint');
+    box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
+    setTimeout(()=>box.classList.remove('pulse'), 950);
+  }
+}
+
 function dictLive(){
   const k = $('dictKeyInput').value.trim();
   if(!k){
@@ -512,6 +603,7 @@ function dictLive(){
     renderDictCubbies(null, k);
     $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + ']\nKeyError: ' + JSON.stringify(k) + '\n  # ❌ no cube with that label. Use .get() to stay safe.';
   }
+  // Dict state unchanged by lookup — no need to re-render the print
 }
 
 function dictSetLive(){
@@ -521,9 +613,15 @@ function dictSetLive(){
   if(!vRaw){ alert('Type a value to store.'); return; }
   const num = Number(vRaw);
   const v = (!isNaN(num) && vRaw !== '') ? num : vRaw;
+  const existed = Object.prototype.hasOwnProperty.call(DICT, k);
+  const oldVal = existed ? DICT[k] : null;
   DICT[k] = v;
+  lastChange = existed
+    ? {type:'update', key:k, old:oldVal, new:v}
+    : {type:'add',    key:k, new:v};
   renderDictCubbies(k);
-  $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + '] = ' + fmtVal(v) + '\n>>> town\n{' + Object.keys(DICT).map(kk=>'"'+kk+'": '+fmtVal(DICT[kk])).join(', ') + '}';
+  renderDictPrint(k);
+  $('dictOutput').textContent = '>>> town[' + JSON.stringify(k) + '] = ' + fmtVal(v) + '\n  # ' + (existed ? 'updated existing key' : 'new key added');
   $('dictValInput').value = '';
 }
 
@@ -534,38 +632,39 @@ function dictDelLive(){
     $('dictOutput').textContent = '>>> del town[' + JSON.stringify(k) + ']\nKeyError: ' + JSON.stringify(k);
     return;
   }
+  const oldVal = DICT[k];
   delete DICT[k];
+  lastChange = {type:'delete', key:k, old:oldVal};
   renderDictCubbies();
-  $('dictOutput').textContent = '>>> del town[' + JSON.stringify(k) + ']\n>>> town\n{' + Object.keys(DICT).map(kk=>'"'+kk+'": '+fmtVal(DICT[kk])).join(', ') + '}';
+  renderDictPrint();
+  $('dictOutput').textContent = '>>> del town[' + JSON.stringify(k) + ']\n  # deleted the pair "key": value';
 }
 
 function dictReset(){
   DICT = {"name":"Bariga", "population":200000, "LGA":"Shomolu"};
+  lastChange = {type:'reset'};
   $('dictKeyInput').value = '';
   $('dictValInput').value = '';
   renderDictCubbies();
-  $('dictOutput').textContent = 'Start typing above — the matching cube will light up.';
+  renderDictPrint();
+  $('dictOutput').textContent = '>>> town = {"name": "Bariga", "population": 200000, "LGA": "Shomolu"}\n  # reset';
 }
 
 /* ============================================================
    LAB 3 — TUPLE vs LIST, drag to corrupt
    ============================================================ */
-const TUPLE_POINT = [36.78, -1.31];   // displayed only — never changes
-let LIST_COORDS  = [36.78, -1.31];    // actually mutates as you drag
+const TUPLE_POINT = [36.78, -1.31];
+let LIST_COORDS  = [36.78, -1.31];
 
 function tupleLive(){
   const v = +$('tupSlider').value;
   const idx = +$('tupIdx').value;
   $('tupValLabel').textContent = v.toFixed(2);
-
-  // Attempt on the tuple → blocked. Tuple display never changes.
-  // Attempt on the list → succeeds.
   LIST_COORDS[idx] = v;
 
   $('tupleDisplay').textContent = '(' + TUPLE_POINT[0].toFixed(2) + ', ' + TUPLE_POINT[1].toFixed(2) + ')';
   $('listCoordsDisplay').textContent = '[' + LIST_COORDS[0].toFixed(2) + ', ' + LIST_COORDS[1].toFixed(2) + ']';
 
-  // shake the tuple, flash the list
   const tbox = $('tupleBox');
   tbox.classList.remove('shake'); void tbox.offsetWidth; tbox.classList.add('shake');
   setTimeout(()=>tbox.classList.remove('shake'), 500);
@@ -595,12 +694,12 @@ function tupleReset(){
    LAB 4 — GEOJSON navigation stepper
    ============================================================ */
 const GEO_STEPS = [
-  {d:0, code:'data',                                 type:'dict',  val:'{...}',         note:'The whole FeatureCollection loads as a dict — labelled cubbies.'},
+  {d:0, code:'data',                                 type:'dict',  val:'{...}',         note:'The whole FeatureCollection loads as a dict — labelled cubes.'},
   {d:1, code:'data["type"]',                         type:'str',   val:'"FeatureCollection"', note:'Reach into the "type" cube by its label.'},
   {d:1, code:'data["features"]',                     type:'list',  val:'[3 features]',  note:'A LIST — numbered slots, 0-based.'},
   {d:2, code:'features[0]',                          type:'dict',  val:'{...}',         note:'The first feature is a dict again.'},
   {d:3, code:'features[0]["properties"]',            type:'dict',  val:'{...}',         note:'Its attributes are another dict.'},
-  {d:4, code:'features[0]["properties"]["name"]',    type:'str',   val:'"Bariga"',      note:'The actual value — reached through three cubbies and one slot.'},
+  {d:4, code:'features[0]["properties"]["name"]',    type:'str',   val:'"Bariga"',      note:'The actual value — reached through three cubes and one slot.'},
   {d:3, code:'features[0]["geometry"]',              type:'dict',  val:'{...}',         note:'Geometry is a dict too.'},
   {d:4, code:'features[0]["geometry"]["coordinates"]', type:'list', val:'[36.78, -1.31]', note:'A list — therefore MUTABLE. Nothing stops you scrambling it.'},
   {d:4, code:'tuple(coords)',                        type:'tuple', val:'(36.78, -1.31)', note:'Sealed. lon and lat can never be swapped or overwritten.'}
@@ -659,6 +758,9 @@ const Q = [
   {q:'town = {"name": "Bariga"}. What is town.get("area")?',
    o:['KeyError','0','None','""'], a:2,
    w:'.get() returns None instead of crashing when the cube does not exist.'},
+  {q:'town = {"name": "Bariga"}; town["area"] = 12.5. Where does "area" appear in print(town)?',
+   o:['At the beginning','In the middle, sorted','At the end — insertion order is preserved','No fixed place'], a:2,
+   w:'Python 3.7+ preserves insertion order: new keys are appended at the end.'},
   {q:'Best container for a coordinate that must never change?',
    o:['list','dict','tuple','string'], a:2,
    w:'A tuple locks lon and lat together so nobody can swap or overwrite them.'}
@@ -715,6 +817,7 @@ function nextQ(){
 renderListSlots();
 updateListSlider();
 renderDictCubbies();
+renderDictPrint();          // ★ initial print(town)
 renderTree();
 geoLive();
 tupleLive();
