@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conditions & Loops for GIS – Full Control Flow</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#26374a;--navy:#183153;--blue:#2878b5;--soft:#edf4fa;--line:#c9d5e0;--green:#21865b;--red:#cf4848;--orange:#d68a2d;--purple:#7555a5;--code:#eaf0f6;--codeink:#173e65}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#dbe6f0;--navy:#9fc7ee;--blue:#4a9ad8;--soft:#1f2f40;--line:#3a4c5e;--code:#243546;--codeink:#bfe0ff}}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.55}
+header{background:linear-gradient(120deg,#183153,#2878b5);color:#fff;text-align:center;padding:26px 15px}
+header h1{margin:0 0 6px;font-size:1.9rem}header p{margin:4px 0 14px}
+header .spine{font-size:.82rem;opacity:.85;margin-top:10px;letter-spacing:.4px}
+header .spine b{color:#f0a92f}
+.cta{background:#f0a92f;color:#1b2a3a;border:0;border-radius:30px;padding:13px 26px;font-size:1.05rem;font-weight:bold;cursor:pointer}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);z-index:10;box-shadow:0 2px 5px #0002}
+nav button{border:0;border-radius:7px;padding:11px 16px;background:var(--soft);color:var(--navy);font-weight:bold;cursor:pointer}
+nav button.active{background:var(--blue);color:#fff}
+nav button.lab:not(.active){outline:2px solid #f0a92f}
+main{max-width:1100px;margin:22px auto;padding:0 14px}
+.section{display:none}.section.active{display:block}
+.panel{background:var(--card);padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+h2{color:var(--navy);margin-top:0}h3{color:var(--blue)}
+code{background:var(--code);padding:3px 6px;border-radius:4px;font-family:monospace;color:var(--codeink)}
+.example{background:var(--soft);padding:12px;border-left:4px solid var(--blue);border-radius:5px;margin:12px 0;overflow-wrap:anywhere;font-family:monospace;font-size:.9rem;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tcard{border:2px solid var(--line);border-radius:10px;padding:16px}.tcard h3{margin-top:0}
+.t1{border-top:5px solid var(--blue)}.t2{border-top:5px solid var(--green)}.t3{border-top:5px solid var(--orange)}.t4{border-top:5px solid var(--purple)}.t5{border-top:5px solid var(--red)}
+.tcard pre{margin:8px 0 0;font-size:.82rem;background:var(--code);padding:10px;border-radius:6px;overflow-x:auto;font-family:monospace;color:var(--codeink)}
+.action{background:var(--blue);color:#fff;border:0;padding:11px 18px;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
+.try{background:#f0a92f;color:#1b2a3a}
+.mini{background:var(--soft);color:var(--navy);border:0;padding:9px 13px;border-radius:7px;cursor:pointer;font-weight:bold;margin:4px 4px 4px 0;font-family:monospace;font-size:.85rem}
+.mini:hover{background:var(--blue);color:#fff}
+select,input[type=text],input[type=number]{padding:10px;border:1px solid var(--line);border-radius:6px;font-size:16px;background:var(--card);color:var(--ink);max-width:100%;margin:4px 2px}
+.lab-box{border:2px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.story{background:var(--soft);border-radius:8px;padding:10px 14px;margin:8px 0}
+.grounded{background:linear-gradient(135deg,#e4f5eb,#edf4fa);border-left:5px solid var(--green);border-radius:0 8px 8px 0;padding:12px 16px;margin:10px 0}
+.grounded .who{font-size:.78rem;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.grounded .src{font-size:.72rem;opacity:.65;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label{font-weight:bold}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;max-width:520px;height:8px;
+  border-radius:5px;background:linear-gradient(to right,var(--blue),var(--purple));
+  outline:none;margin:14px 6px;cursor:pointer;flex:1 1 200px;
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 6px #0003;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 6px #0003;cursor:grab}
+
+/* FORK */
+.fork-svg{width:100%;max-width:600px;display:block;margin:14px auto}
+.fork-path{transition:opacity .35s ease, stroke-width .35s ease}
+.fork-box rect{transition:opacity .35s ease}
+.fork-box{transition:transform .35s ease}
+.fork-box.active{transform:translateY(-4px)}
+
+/* ELIF CHAIN */
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.chain-zone{padding:14px 10px;border-radius:10px;text-align:center;border:3px solid var(--line);transition:.3s;background:var(--card)}
+.chain-zone.active{border-color:#f0a92f;background:#f0a92f26;transform:translateY(-4px);box-shadow:0 6px 16px #f0a92f55}
+.chain-label{font-weight:bold;font-size:1.05rem}
+.chain-range{font-family:monospace;font-size:.82rem;opacity:.75;margin-top:2px}
+
+/* WALKER */
+.walk-slots{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;align-items:flex-end;min-height:80px}
+.walk-slot{border:3px solid var(--blue);border-radius:8px;padding:10px 12px;font-family:monospace;background:var(--card);transition:.3s;min-width:150px;text-align:center;font-size:.8rem;position:relative}
+.walk-slot .walk-idx{font-size:.7rem;color:var(--blue);font-weight:bold;margin-bottom:2px}
+.walk-slot .walk-name{font-weight:bold}
+.walk-slot .walk-risk{font-size:.7rem;opacity:.7;margin-top:2px}
+.walk-slot.current{background:#f0a92f;border-color:#f0a92f;color:#1b2a3a;transform:translateY(-8px) scale(1.06);box-shadow:0 8px 18px #f0a92f66}
+.walk-slot.current .walk-idx{color:#1b2a3a}
+.walk-slot.passed{opacity:.45}
+.walk-slot.passed::after{content:'✓';position:absolute;top:-8px;right:-8px;background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;line-height:20px;text-align:center}
+
+/* WHILE PAGES */
+.pages{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.page-card{border:3px solid var(--line);border-radius:10px;padding:10px 12px;min-width:130px;background:var(--card);transition:.35s;font-family:monospace;font-size:.78rem}
+.page-card.fetched{border-color:var(--green);background:#21865b10}
+.page-card.current{border-color:#f0a92f;background:#f0a92f26;transform:translateY(-4px);box-shadow:0 6px 16px #f0a92f55}
+.page-card.empty{border-color:var(--red);background:#cf484810;border-style:dashed}
+.page-card .page-num{font-size:.7rem;opacity:.7;margin-bottom:4px;font-family:Arial,sans-serif;font-weight:bold;text-transform:uppercase}
+.page-card .school-row{font-size:.78rem;padding:2px 0;border-bottom:1px dotted var(--line)}
+.page-card .school-row:last-child{border-bottom:0}
+.accumulator{background:linear-gradient(135deg,var(--soft),var(--code));padding:14px 16px;border-radius:10px;margin:14px 0;border-left:5px solid var(--green);font-family:monospace;font-size:.85rem;color:var(--codeink);min-height:44px}
+.accumulator b{color:var(--blue)}
+
+/* CONTINUE/BREAK */
+.record-list{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.record{padding:10px 14px;border-radius:8px;border:3px solid var(--line);background:var(--card);font-family:monospace;font-size:.83rem;transition:.3s;display:flex;justify-content:space-between;align-items:center}
+.record.current{border-color:#f0a92f;background:#f0a92f26;transform:translateX(6px);box-shadow:0 4px 12px #f0a92f44}
+.record.bad{border-color:var(--red);background:#cf48480a}
+.record.processed{border-color:var(--green);background:#21865b10}
+.record.skipped{opacity:.45;text-decoration:line-through}
+.record.unreached{opacity:.25}
+.record .tag{font-size:.7rem;font-weight:bold;padding:2px 8px;border-radius:20px;color:#fff;font-family:Arial,sans-serif}
+.record .tag.ok{background:var(--green)}
+.record .tag.bad{background:var(--red)}
+.record .tag.skip{background:var(--orange)}
+.record .tag.stopped{background:#6b7280}
+
+.mode-toggle{display:inline-flex;gap:0;border-radius:8px;overflow:hidden;border:3px solid var(--line);margin:6px 0}
+.mode-toggle button{border:0;background:var(--card);color:var(--ink);padding:9px 18px;font-weight:bold;cursor:pointer;font-family:monospace;font-size:.9rem}
+.mode-toggle button.active{background:var(--blue);color:#fff}
+
+/* FILTER BINS */
+.filter-bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media(max-width:600px){.filter-bins{grid-template-columns:1fr}}
+.filter-bin{border:3px solid var(--line);border-radius:10px;padding:14px;min-height:120px;transition:.3s}
+.filter-bin.selected{border-color:var(--green);background:#21865b10}
+.filter-bin.rejected{border-color:var(--red);background:#cf484810}
+.filter-bin h4{margin:0 0 10px;font-size:.95rem}
+.filter-item{padding:8px 10px;background:var(--card);border-radius:6px;margin:5px 0;font-family:monospace;font-size:.8rem;border-left:3px solid var(--blue);animation:slidein .4s}
+.filter-item .risk{font-size:.7rem;opacity:.7;display:block}
+@keyframes slidein{from{transform:translateX(14px);opacity:.3}to{transform:translateX(0);opacity:1}}
+
+/* live output */
+.live-out{background:linear-gradient(135deg,var(--soft),var(--code));padding:14px 16px;border-radius:10px;margin:14px 0;border-left:5px solid var(--green);font-family:monospace;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--codeink)}
+.live-out .k{color:var(--blue);font-weight:bold}
+
+/* quiz */
+.feedback{padding:13px;border-radius:8px;margin:12px 0;display:none}
+.feedback.good{display:block;background:#e4f5eb;color:#17643e}
+.feedback.bad{display:block;background:#fbe8e8;color:#9b3030}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .feedback.good{background:#12341f;color:#8fe0b0}:root:not([data-theme="light"]) .feedback.bad{background:#3a1a1a;color:#f0a0a0}}
+.quiz-option{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:13px;margin:8px 0;border-radius:7px;cursor:pointer;font-size:1rem}
+.quiz-option:hover{border-color:var(--blue)}
+.quiz-option.right{background:#dff3e6;color:#17643e;border-color:var(--green)}
+.quiz-option.incorrect{background:#fbe5e5;color:#9b3030;border-color:var(--red)}
+footer{text-align:center;padding:25px;opacity:.7}
+@media(max-width:600px){header h1{font-size:1.35rem}nav button{padding:9px;font-size:13px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔀 Conditions & Loops for GIS</h1>
+  <p>If · elif · for · while · continue · break </p>
+  <button class="cta" onclick="showTab('lab')">🧪 Jump to the Hands on Lab</button>
+</header>
+<nav>
+  <button id="b-learn" class="active" onclick="showTab('learn')">📖 Learn</button>
+  <button id="b-lab" class="lab" onclick="showTab('lab')">🧪 Hands-on Lab</button>
+  <button id="b-quiz" onclick="showTab('quiz')">🧠 Quiz</button>
+</nav>
+<main>
+
+<!-- ============================= LEARN ============================= -->
+<div id="learn" class="section active">
+
+<div class="panel">
+  <h2>🎯 The big picture</h2>
+  <div class="grid">
+    <div class="tcard t1"><h3>🔀 if, elif, else — Take a decision</h3><p>Ask a question about a value. Take one path(decision) or the other based on the answer.</p>
+      <pre>if risk == "high":
+    add_to_resilience_list(school)
+elif risk == "medium":
+    add_to_monitoring_list(school)
+else:
+    skip(school)</pre></div>
+    <div class="tcard t2"><h3>🔁 for — iterate(walk) over a collection</h3><p>When you <strong>know</strong> what you're iterating over.</p>
+      <pre>for school in schools:
+    print(school["name"])</pre></div>
+    <div class="tcard t3"><h3>🎯 for + if — Filter a collection</h3><p>The single most common GIS operation.</p>
+      <pre>high_risk = []
+for s in schools:
+    if s["risk"] == "high":
+        high_risk.append(s)</pre></div>
+  </div>
+    <div class="tcard t1"><h3>⏳ while — repeat until a condition</h3><p>When you <strong>don't know</strong> how many iterations you need.</p>
+      <pre>while page:
+    page = fetch(page_num)
+    all += page</pre></div>
+    <div class="tcard t2"><h3>⏭️ continue — when condition is met</h3><p>Skip the rest of <em>this</em> iteration and move to the next.</p>
+      <pre>for s in schools:
+    if s["name"] is None:
+        continue
+    clean.append(s)</pre></div>
+    <div class="tcard t3"><h3>🛑 break — stop the whole loop</h3><p>Exits the iteration immediately; the remaining items are never visited.</p>
+      <pre>for s in schools:
+    if s["has_coords"]:
+        first_match = s
+        break</pre></div>
+  <p class="story">💡 The rule of thumb: <strong>for</strong> when you have a collection; <strong>while</strong> when you have a condition. <strong>continue</strong> when most items are fine but some must be skipped; <strong>break</strong> when you only need the first match.</p>
+</div>
+
+<div class="panel">
+  <h2>🔗 How this connects to what you already know</h2>
+  <p>Every one of these pieces operates on <strong>values</strong> and <strong>collections</strong> from the previous lessons:</p>
+  <div class="example"># A condition tests a value inside a DICT
+if school["risk"] == "high":
+    selected.append(school)
+
+# A for loop walks a LIST from the GeoJSON
+for school in data["features"]:
+    print(school["properties"]["name"])
+
+# A while loop watches an API response that starts out unknown
+page = fetch(1)
+while page:
+    for feature in page["features"]:
+        all_schools.append(feature)
+    page = fetch(next_page)
+
+# A continue skips the rest of the body — you still walk the whole list
+for s in schools:
+    if s["name"] is None:
+        continue
+    clean.append(s)</div>
+  <p>The three container types from Collections (<strong>list · tuple · dict</strong>) are what conditions test and loops walk. In the lessons that follow, you will wrap these patterns in a <strong>function</strong> and apply them to <strong>real files</strong>.</p>
+</div>
+
+<div class="panel">
+  <h2>🔀 1. Conditions — the flood-risk fork</h2>
+  <p>A geospatial analysis found that <strong>over a million Lagos students</strong> use facilities in high or very high flood-risk zones. The first programming task in that project is simple: for each school, decide — <em>is this one in a high-risk zone?</em> If yes, it goes on the resilience list. If no, it is skipped.</p>
+  <div class="grounded">
+    <div class="who">🏥 The real project</div>
+    <p>Climate & education analysts used geospatial analysis to identify schools in flood-risk zones across multiple Lagos LGAs. The finding: a <strong>stark pattern of climate injustice</strong>, with flooding disproportionately affecting poorer communities.</p>
+    <div class="src">Source: Climate Change and Education, Jan 2026 · GRMI pilot survey, 2024</div>
+  </div>
+  <div class="example">risk = "high"
+if risk == "high":
+    print("add to resilience list")     # runs
+else:
+    print("skip")                       # does not run</div>
+  <p><strong>No <code>else</code> is fine.</strong> If the condition is False and there is no <code>else</code>, nothing happens. That is a valid <code>if</code>.</p>
+  <button class="action try" onclick="showTab('lab','lab-fork')">🧪 Drag the flood-risk fork →</button>
+</div>
+
+<div class="panel">
+  <h2>🔀 2. The <code>if / elif / else</code> chain — school capacity</h2>
+  <p>A separate Lagos study found <strong>inequality in school distribution</strong>: some wards (Bariga ward D, Somolu ward H) had <strong>no public primary schools at all</strong>, while others were saturated. Planners classifying schools by enrollment need a chain, not a single fork:</p>
+  <div class="example">if enrollment &gt; 1000:
+    level = "overcrowded"     # needs expansion
+elif enrollment &gt; 200:
+    level = "adequate"        # fine for now
+else:
+    level = "underutilised"   # could absorb overflow</div>
+  <p class="story">⚠️ <strong>Order matters.</strong> If you check <code>enrollment &gt; 200</code> first, a school with 1500 students matches <em>that</em> branch and never reaches <code>&gt; 1000</code>.</p>
+  <button class="action try" onclick="showTab('lab','lab-chain')">🧪 Slide through capacity zones →</button>
+</div>
+
+<div class="panel">
+  <h2>🔁 3. <code>for</code> — walking the school list</h2>
+  <p>A <code>for</code> loop visits every item in a collection, one at a time. Before the climate-education project could produce its findings, someone had to walk every school in the dataset and record its risk level.</p>
+  <div class="example">schools = [
+  {"name": "Holy Trinity School", "risk": "high"},
+  {"name": "Ikeja Grammar School", "risk": "low"},
+  {"name": "Lekki British School", "risk": "medium"},
+]
+
+for school in schools:
+    print(school["name"], "→", school["risk"])
+
+# → Holy Trinity School → high
+# → Ikeja Grammar School → low
+# → Lekki British School → medium</div>
+  <h3>The three things a beginner needs to internalize</h3>
+  <ol>
+    <li><strong>The loop variable changes every step.</strong> In step 0 it is "Holy Trinity", step 1 "Ikeja Grammar", step 2 "Lekki British".</li>
+    <li><strong>Every item is visited exactly once.</strong> The loop does not skip or re-order.</li>
+    <li><strong>Modifying the list inside the loop breaks it.</strong> If you <code>remove()</code> while iterating, the loop index shifts and you silently skip items — the same renumbering trap from Collections.</li>
+  </ol>
+  <button class="action try" onclick="showTab('lab','lab-walk')">🧪 Step through the audit →</button>
+</div>
+
+<div class="panel">
+  <h2>🎯 4. <code>for</code> + <code>if</code> — the resilience list</h2>
+  <p>Put an <code>if</code> inside a <code>for</code> and you get the operation the climate-education project actually ran: <strong>select schools that meet a condition</strong>. This is the Python equivalent of <em>Select by Expression</em> in QGIS.</p>
+  <div class="grounded">
+    <div class="who">🏗️ The downstream use</div>
+    <p>The GRMI pilot survey recommended <strong>strengthening school infrastructure in flood-prone communities</strong> — elevated buildings, improved drainage — to reduce closures. The filter produces the list that tells the infrastructure team <em>which</em> schools.</p>
+    <div class="src">Source: GRMI pilot survey, reported Jan 2025</div>
+  </div>
+  <div class="example">high_risk = []
+for school in schools:
+    if school["risk"] == "high":
+        high_risk.append(school["name"])
+
+print(high_risk)
+# → ["Holy Trinity School", "Surulere Community Primary"]</div>
+  <button class="action try" onclick="showTab('lab','lab-filter')">🧪 Produce the resilience list →</button>
+</div>
+
+<div class="panel">
+  <h2>⏳ 5. <code>while</code> — repeat until a condition holds</h2>
+  <p><code>for</code> walks a collection you already have. <code>while</code> repeats as long as a condition is true — and crucially, <strong>you may not know in advance how many iterations you need</strong>.</p>
+  <div class="grounded">
+    <div class="who">📥 The real task</div>
+    <p>Many GIS data sources — OSM Overpass, the school census API, geocoding services — return results <strong>100 at a time</strong>. To download a full LGA's schools, you must <strong>keep asking for the next page until the server returns an empty one</strong>. You don't know how many pages exist until you fetch them.</p>
+    <div class="src">Standard REST pagination pattern · used by OSM, Google Geocoding, most census APIs</div>
+  </div>
+  <div class="example">all_schools = []
+page_num = 1
+page = fetch_page(page_num)
+
+while page:                          # ← keep going while the page has results
+    all_schools.extend(page["schools"])
+    page_num += 1
+    page = fetch_page(page_num)
+
+print(len(all_schools))</div>
+  <h3>The three gotchas</h3>
+  <ol>
+    <li><strong>You must update the loop variable inside the body.</strong> If <code>page_num</code> never changes, you refetch page 1 forever — an <em>infinite loop</em>.</li>
+    <li><strong>The condition is re-tested on every iteration.</strong> The loop ends the moment <code>page</code> becomes empty (falsy).</li>
+    <li><strong>An empty list, empty dict, empty string, 0, or None are all "falsy"</strong> — so <code>while page:</code> is the idiomatic way to write <code>while len(page) &gt; 0:</code>.</li>
+  </ol>
+  <p class="story">⚠️ <strong>The two classic <code>while</code> mistakes:</strong></p>
+  <div class="example"># ⚠️ Forgotten update — INFINITE LOOP
+while len(page) > 0:
+    print(page)
+    # page_num += 1   ← MISSING
+
+# ⚠️ while True with no break — INFINITE LOOP
+while True:
+    page = fetch(page_num)
+    # if not page: break   ← MISSING</div>
+  <button class="action try" onclick="showTab('lab','lab-while')">🧪 Step through a paginated download →</button>
+</div>
+
+<div class="panel">
+  <h2>⏭️ 6. <code>continue</code> — skip this one, keep going</h2>
+  <p><code>continue</code> jumps back to the top of the loop, skipping the rest of the current iteration. The loop keeps running for all remaining items.</p>
+  <div class="grounded">
+    <div class="who">🧹 The real task</div>
+    <p>Real Lagos school datasets (including crowd-sourced ones from OSM) have <strong>messy records</strong> — some have no name, no coordinates, or no enrollment. Before running any analysis, you audit the dataset: <strong>skip records with missing names</strong> and process everything else.</p>
+  </div>
+  <div class="example">clean = []
+for school in schools:
+    if school["name"] is None:
+        continue                     # ← skip this record, move to the next
+    clean.append(school["name"])
+
+print(len(clean))                    # only the valid records</div>
+  <h3>Why not just <code>if/else</code>?</h3>
+  <p>You could write <code>if name is not None: clean.append(name)</code> — same result. But when the body is long, <code>continue</code> lets you write the bad-case check first and then the happy path flat, instead of nesting everything under an <code>if</code>. It keeps the reading order natural: <em>"skip if bad; then process"</em>.</p>
+  <p><code>continue</code> in a <code>while</code> loop is dangerous — if the counter increment is <em>after</em> the <code>continue</code>, you never increment, and you loop forever:</p>
+  <div class="example"># ⚠️ INFINITE LOOP
+i = 0
+while i &lt; 10:
+    if i % 2 == 0:
+        continue                     # ← skips the i += 1 below!
+    print(i)
+    i += 1
+
+# ✅ Fix: increment BEFORE the continue
+i = 0
+while i &lt; 10:
+    i += 1
+    if i % 2 == 1:
+        continue
+    print(i)</div>
+  <button class="action try" onclick="showTab('lab','lab-continue')">🧪 Watch continue skip bad records →</button>
+</div>
+
+<div class="panel">
+  <h2>🛑 7. <code>break</code> — stop the whole loop</h2>
+  <p><code>break</code> exits the loop immediately. The remaining items are <strong>never visited</strong>. The loop stops completely.</p>
+  <div class="grounded">
+    <div class="who">🔍 The real task</div>
+    <p>"Find the <strong>first</strong> school in the dataset that already has coordinates — we'll use it as our test case." Once you find one, there is no reason to keep scanning. <code>break</code> stops the search the moment the goal is met.</p>
+  </div>
+  <div class="example">first_match = None
+for school in schools:
+    if school["has_coords"]:
+        first_match = school
+        break                        # ← stop searching, we found one
+
+print(first_match["name"])</div>
+  <h3>When <code>break</code> is the right tool</h3>
+  <ul>
+    <li><strong>Search</strong> — stop at the first match (this is <em>the</em> classic use).</li>
+    <li><strong>Fail fast</strong> — abort a long loop when a fatal condition appears.</li>
+    <li><strong>Interactive loops</strong> — <code>while True: … if user says "quit": break</code>.</li>
+  </ul>
+  <h3><code>break</code> vs <code>continue</code></h3>
+  <p>These two are frequently confused. The difference is <strong>how much gets processed</strong>:</p>
+  <div class="example"># Process every school EXCEPT the bad ones → continue
+for s in schools:
+    if s["name"] is None:
+        continue                     # skip and keep going
+    process(s)                       # ALL valid schools get processed
+
+# Process schools UNTIL you find the first bad one → break
+for s in schools:
+    if s["name"] is None:
+        break                        # stop — remaining schools are unprocessed
+    process(s)                       # only schools BEFORE the first bad one</div>
+  <p class="story">⚠️ <strong>Most common beginner bug:</strong> using <code>break</code> when they meant <code>continue</code>, then wondering why half the records silently vanished from the output.</p>
+  <button class="action try" onclick="showTab('lab','lab-continue')">🧪 Toggle continue vs break →</button>
+</div>
+
+<div class="panel">
+  <h2>🌍 8. The schools you will work with</h2>
+  <p>These are real school names from the Lagos schools GeoJSON, paired with the fields the flood-risk project used. The <code>risk</code> and <code>enrollment</code> values are illustrative — chosen to match the patterns the real analyses found.</p>
+  <div class="example">{
+  "name": "Holy Trinity School",
+  "enrollment": 1200,
+  "risk": "high",          ← from flood-zone overlay
+  "lga": "Lagos Island"
+}</div>
+  <p class="story">💡 <strong>In your own work:</strong> check what fields your file actually has with <code>school["properties"].keys()</code>. If your file has no <code>risk</code> field, that is the first thing you would compute — by overlaying the school points with a flood-zone layer.</p>
+</div>
+</div>
+
+<!-- ============================= LAB ============================= -->
+<div id="lab" class="section">
+<div class="panel">
+  <h2>🧪 Grounded Conditions & Loops Lab</h2>
+  <p>Six labs, six real Lagos questions. Each has a continuous control and a live Python readout.</p>
+  <div class="row">
+    <button class="action" onclick="jump('lab-fork')">🔀 Flood-risk fork</button>
+    <button class="action" onclick="jump('lab-chain')">🔀 Capacity chain</button>
+    <button class="action" onclick="jump('lab-walk')">🔁 Dataset audit</button>
+    <button class="action" onclick="jump('lab-filter')">🎯 Resilience filter</button>
+    <button class="action" onclick="jump('lab-while')">⏳ While pagination</button>
+    <button class="action" onclick="jump('lab-continue')">⏭️ Continue vs break</button>
+  </div>
+</div>
+
+<!-- LAB 1 : FORK -->
+<div class="panel lab-box" id="lab-fork">
+  <h2>🔀 Lab 1: The flood-risk fork</h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>A geospatial analysis found <strong>dozens of Lagos schools in high or very high flood-risk zones</strong>, endangering over a million students. Your task: for this school, decide whether it goes on the resilience list.</p>
+  </div>
+  <p>Drag the slider to change the school's risk level. Watch which path opens in the fork.</p>
+
+  <svg class="fork-svg" viewBox="0 0 600 360">
+    <g transform="translate(300, 50)">
+      <circle r="30" fill="#2878b5"/>
+      <text y="7" text-anchor="middle" font-size="22">🏫</text>
+    </g>
+    <path id="pathTrue"  d="M 300 80 C 300 170 150 170 150 230" stroke="#21865b" stroke-width="5" fill="none" opacity="0.3" class="fork-path"/>
+    <path id="pathFalse" d="M 300 80 C 300 170 450 170 450 230" stroke="#cf4848" stroke-width="5" fill="none" opacity="0.3" class="fork-path"/>
+    <g class="fork-box" id="boxTrue">
+      <rect x="40" y="230" width="220" height="110" rx="14" fill="#21865b" opacity="0.3"/>
+      <text x="150" y="262" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">HIGH RISK</text>
+      <text x="150" y="288" text-anchor="middle" fill="#fff" font-size="13">→ add to resilience list</text>
+      <text x="150" y="316" text-anchor="middle" fill="#fff" font-size="12" id="forkTrueVal" opacity="0.85">risk = "high"</text>
+    </g>
+    <g class="fork-box" id="boxFalse">
+      <rect x="340" y="230" width="220" height="110" rx="14" fill="#cf4848" opacity="0.3"/>
+      <text x="450" y="262" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">NOT HIGH</text>
+      <text x="450" y="288" text-anchor="middle" fill="#fff" font-size="13">→ skip for now</text>
+      <text x="450" y="316" text-anchor="middle" fill="#fff" font-size="12" id="forkFalseVal" opacity="0.85">risk = "low"</text>
+    </g>
+  </svg>
+
+  <div class="row">
+    <label for="forkSlider">school risk level =</label>
+    <input type="range" id="forkSlider" min="0" max="2" step="1" value="2" oninput="updateFork()">
+    <strong id="forkLabel" style="font-family:monospace">high</strong>
+  </div>
+
+  <div class="live-out" id="forkCode"></div>
+</div>
+
+<!-- LAB 2 : ELIF CHAIN -->
+<div class="panel lab-box" id="lab-chain">
+  <h2>🔀 Lab 2: Classify school capacity</h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>A study of Shomolu LGA found <strong>inequality in school distribution</strong> — some wards had none, while other areas were densely clustered. Planners need to classify each school's enrollment so they know where to build, expand, or redirect pupils.</p>
+  </div>
+  <p>Slide enrollment through the range. Only <strong>one</strong> branch of the chain runs at a time.</p>
+
+  <div class="chain" id="chainVis">
+    <div class="chain-zone" data-zone="overcrowded">
+      <div class="chain-label">overcrowded</div>
+      <div class="chain-range">&gt; 1000</div>
+      <div style="font-size:.75rem;opacity:.7;margin-top:4px">needs expansion</div>
+    </div>
+    <div class="chain-zone" data-zone="adequate">
+      <div class="chain-label">adequate</div>
+      <div class="chain-range">200 – 1000</div>
+      <div style="font-size:.75rem;opacity:.7;margin-top:4px">fine for now</div>
+    </div>
+    <div class="chain-zone" data-zone="underutilised">
+      <div class="chain-label">underutilised</div>
+      <div class="chain-range">≤ 200</div>
+      <div style="font-size:.75rem;opacity:.7;margin-top:4px">could absorb overflow</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="chainSlider">enrollment =</label>
+    <input type="range" id="chainSlider" min="0" max="2000" step="10" value="1200" oninput="updateChain()">
+    <strong id="chainValue" style="font-family:monospace">1200</strong>
+  </div>
+
+  <div class="live-out" id="chainCode"></div>
+</div>
+
+<!-- LAB 3 : WALKER -->
+<div class="panel lab-box" id="lab-walk">
+  <h2>🔁 Lab 3: Audit a school dataset</h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>Before publishing any map, you must <strong>walk every feature and confirm its attributes</strong>. In the flood-risk project, this meant checking every school's risk classification before the results went out.</p>
+  </div>
+  <p>Step through the loop one iteration at a time.</p>
+
+  <div class="walk-slots" id="walkVis"></div>
+
+  <div class="row">
+    <label for="walkSlider">iteration =</label>
+    <input type="range" id="walkSlider" min="0" max="6" step="1" value="0" oninput="updateWalk()">
+    <strong id="walkLabel" style="font-family:monospace">0</strong>
+  </div>
+
+  <div class="live-out" id="walkCode"></div>
+  <div class="story" id="walkNote"></div>
+</div>
+
+<!-- LAB 4 : FILTER -->
+<div class="panel lab-box" id="lab-filter">
+  <h2>🎯 Lab 4: Produce the resilience list</h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>The GRMI survey recommended <strong>strengthening infrastructure in flood-prone communities</strong>. Your filter produces the list that goes to the infrastructure team.</p>
+  </div>
+  <p>Every school is tested against your condition. Change the threshold or the risk level and watch the features re-sort.</p>
+
+  <div class="row">
+    <label for="filterRisk">keep if risk is</label>
+    <select id="filterRisk" onchange="updateFilter()" style="min-width:120px">
+      <option value="high">high</option>
+      <option value="medium">medium or higher</option>
+      <option value="all">all (no filter)</option>
+    </select>
+    <label for="filterThresh" style="margin-left:12px">and enrollment &gt;</label>
+    <input type="range" id="filterThresh" min="0" max="2000" step="10" value="0" oninput="updateFilter()">
+    <strong id="filterThreshLabel" style="font-family:monospace">0</strong>
+  </div>
+
+  <div class="filter-bins">
+    <div class="filter-bin selected" id="binSelected">
+      <h4>✅ goes to infrastructure team (<span id="selCount">0</span>)</h4>
+      <div id="selList"></div>
+    </div>
+    <div class="filter-bin rejected" id="binRejected">
+      <h4>❌ not on this list (<span id="rejCount">0</span>)</h4>
+      <div id="rejList"></div>
+    </div>
+  </div>
+
+  <div class="live-out" id="filterCode"></div>
+</div>
+
+<!-- LAB 5 : WHILE PAGINATION -->
+<div class="panel lab-box" id="lab-while">
+  <h2>⏳ Lab 5: Paginated download with <code>while</code></h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>A school registry API returns at most <strong>2 schools per page</strong>. You don't know how many pages exist — you keep asking for the next one until the server returns an empty page. That is exactly what <code>while</code> is for.</p>
+  </div>
+  <p>Step through one iteration at a time. Each iteration fetches a page, appends its schools to the running list, and re-tests the condition <code>len(page) &gt; 0</code>. The loop exits when a page comes back empty.</p>
+
+  <div class="pages" id="whilePages"></div>
+
+  <div class="row">
+    <label for="whileSlider">iterations so far =</label>
+    <input type="range" id="whileSlider" min="0" max="4" step="1" value="0" oninput="updateWhile()">
+    <strong id="whileLabel" style="font-family:monospace">0</strong>
+  </div>
+
+  <div class="accumulator" id="whileAccum"></div>
+  <div class="live-out" id="whileCode"></div>
+  <div class="story" id="whileNote"></div>
+</div>
+
+<!-- LAB 6 : CONTINUE vs BREAK -->
+<div class="panel lab-box" id="lab-continue">
+  <h2>⏭️ Lab 6: <code>continue</code> vs <code>break</code> on a messy dataset</h2>
+  <div class="grounded">
+    <div class="who">🎯 The question</div>
+    <p>Real Lagos datasets have <strong>bad records</strong> — some schools have no name, no coordinates, or no enrollment. Watch what happens when the loop hits one, and how <code>continue</code> and <code>break</code> produce very different results from the same data.</p>
+  </div>
+  <p>Step through the list one record at a time. Flip the toggle to switch between the two behaviours and re-run from the top — the same loop, two very different outcomes.</p>
+
+  <div class="row">
+    <div class="mode-toggle" role="tablist">
+      <button id="modeContinue" class="active" onclick="setMode('continue')">continue</button>
+      <button id="modeBreak" onclick="setMode('break')">break</button>
+    </div>
+  </div>
+
+  <div class="record-list" id="recordList"></div>
+
+  <div class="row">
+    <label for="cbSlider">current record =</label>
+    <input type="range" id="cbSlider" min="0" max="6" step="1" value="0" oninput="updateCB()">
+    <strong id="cbLabel" style="font-family:monospace">0</strong>
+  </div>
+
+  <div class="accumulator" id="cbAccum"></div>
+  <div class="live-out" id="cbCode"></div>
+</div>
+</div>
+
+<!-- ============================= QUIZ ============================= -->
+<div id="quiz" class="section">
+  <div class="panel">
+    <h2>🧠 Conditions & Loops Knowledge Check</h2>
+    <div id="quizBox"></div>
+    <div id="qFeed" class="feedback"></div>
+    <button class="action" id="qNext" onclick="nextQ()">Next Question →</button>
+  </div>
+</div>
+</main>
+<footer>🌍 GIS Python Learning Resource</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function showTab(t, sub){
+  ['learn','lab','quiz'].forEach(x=>{
+    $(x).classList.toggle('active', x===t);
+    $('b-'+x).classList.toggle('active', x===t);
+  });
+  window.scrollTo(0,0);
+  if(sub) setTimeout(()=>jump(sub), 60);
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+}
+function jump(id){ const el=$(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ============================================================
+   LAB 1 — FORK
+   ============================================================ */
+const RISK_LEVELS = ['low','medium','high'];
+function updateFork(){
+  const idx = +$('forkSlider').value;
+  const risk = RISK_LEVELS[idx];
+  $('forkLabel').textContent = risk;
+  const result = (risk === 'high');
+
+  const pathT = $('pathTrue'), pathF = $('pathFalse');
+  const boxT  = $('boxTrue'),  boxF  = $('boxFalse');
+
+  pathT.setAttribute('opacity', result ? '1' : '0.25');
+  pathT.setAttribute('stroke-width', result ? '6' : '5');
+  pathF.setAttribute('opacity', result ? '0.25' : '1');
+  pathF.setAttribute('stroke-width', result ? '5' : '6');
+
+  boxT.querySelector('rect').setAttribute('opacity', result ? '1' : '0.3');
+  boxF.querySelector('rect').setAttribute('opacity', result ? '0.3' : '1');
+  boxT.classList.toggle('active', result);
+  boxF.classList.toggle('active', !result);
+
+  $('forkTrueVal').textContent  = 'risk = "' + risk + '"';
+  $('forkFalseVal').textContent = 'risk = "' + risk + '"';
+
+  $('forkCode').innerHTML =
+    '<span class="k">risk</span> = "' + risk + '"\n' +
+    '<span class="k">if</span> risk == "high":\n' +
+    '    resilience_list.append(school)   ← ' + (result ? 'RUNS ✅' : 'skipped') + '\n' +
+    '<span class="k">else</span>:\n' +
+    '    skipped.append(school)           ← ' + (result ? 'skipped' : 'RUNS ✅') + '\n\n' +
+    '>>> risk == "high"\n' + result + '\n\n' +
+    '>>> "School ' + (result ? 'is on the resilience list' : 'is not on the resilience list') + '"';
+}
+
+/* ============================================================
+   LAB 2 — ELIF CHAIN
+   ============================================================ */
+function updateChain(){
+  const v = +$('chainSlider').value;
+  $('chainValue').textContent = v;
+
+  let zone, code;
+  if (v > 1000){
+    zone = 'overcrowded';
+    code = '>>> if enrollment &gt; 1000:        ✅ TRUE\n    level = "overcrowded"\n\n# elif and else are skipped';
+  } else if (v > 200){
+    zone = 'adequate';
+    code = '>>> if enrollment &gt; 1000:        ❌ False\n# elif enrollment &gt; 200:       ✅ TRUE\n    level = "adequate"\n\n# else is skipped';
+  } else {
+    zone = 'underutilised';
+    code = '>>> if enrollment &gt; 1000:        ❌ False\n# elif enrollment &gt; 200:       ❌ False\n# else:                        ✅ runs\n    level = "underutilised"';
+  }
+
+  document.querySelectorAll('.chain-zone').forEach(z=>{
+    z.classList.toggle('active', z.dataset.zone === zone);
+  });
+
+  $('chainCode').innerHTML =
+    'enrollment = ' + v + '   →   level = "' + zone + '"\n\n' + code;
+}
+
+/* ============================================================
+   LAB 3 — WALKER
+   ============================================================ */
+const AUDIT_SCHOOLS = [
+  { name: 'Holy Trinity School',        risk: 'high',   lga: 'Lagos Island' },
+  { name: 'Ikeja Grammar School',       risk: 'low',    lga: 'Ikeja' },
+  { name: 'Lekki British School',       risk: 'medium', lga: 'Eti-Osa' },
+  { name: 'Surulere Community Primary', risk: 'high',   lga: 'Surulere' },
+  { name: 'Victoria Island Secondary',  risk: 'low',    lga: 'Eti-Osa' },
+  { name: 'Yaba College',               risk: 'medium', lga: 'Lagos Mainland' }
+];
+
+function renderWalkSlots(currentIdx){
+  let h = '';
+  AUDIT_SCHOOLS.forEach((s, i)=>{
+    let cls = 'walk-slot';
+    if (i === currentIdx) cls += ' current';
+    else if (i < currentIdx) cls += ' passed';
+    h += '<div class="' + cls + '">'
+       +  '<div class="walk-idx">[' + i + ']</div>'
+       +  '<div class="walk-name">' + esc(s.name) + '</div>'
+       +  '<div class="walk-risk">risk: ' + s.risk + '</div>'
+       +  '</div>';
+  });
+  $('walkVis').innerHTML = h;
+}
+
+function updateWalk(){
+  const i = +$('walkSlider').value;
+  const n = AUDIT_SCHOOLS.length;
+  $('walkLabel').textContent = i + ' / ' + n;
+
+  if (i < n){
+    renderWalkSlots(i);
+    const cur = AUDIT_SCHOOLS[i];
+    const printed = AUDIT_SCHOOLS.slice(0, i).map(s=>s.name + ' → ' + s.risk);
+    $('walkCode').innerHTML =
+      '<span class="k">for</span> i, school <span class="k">in</span> enumerate(schools):\n' +
+      '    print(i, school["name"], school["risk"])   ← iteration ' + i + '\n\n' +
+      '>>> i      →  ' + i + '\n' +
+      '>>> school →  "' + esc(cur.name) + '"  (risk: ' + cur.risk + ', LGA: ' + cur.lga + ')\n\n' +
+      '>>> audit log so far:\n' +
+      (printed.length ? printed.map((p,k)=>'  ' + k + ' ' + p).join('\n') : '  (nothing yet)');
+    $('walkNote').textContent = i === 0
+      ? 'First iteration. The loop variable i = 0 and school = the FIRST element.'
+      : 'Iteration ' + i + '. school is now "' + cur.name + '".';
+  } else {
+    renderWalkSlots(-1);
+    document.querySelectorAll('.walk-slot').forEach(el=>el.classList.add('passed'));
+    $('walkCode').innerHTML =
+      '<span class="k">for</span> i, school <span class="k">in</span> enumerate(schools):\n' +
+      '    print(i, school["name"], school["risk"])\n\n' +
+      '>>> loop finished — ' + n + ' iterations\n\n' +
+      '>>> full audit log:\n' +
+      AUDIT_SCHOOLS.map((s,k)=>'  ' + k + ' ' + s.name + ' → ' + s.risk).join('\n');
+    $('walkNote').textContent = 'Audit complete. Every school was visited exactly once.';
+  }
+}
+
+/* ============================================================
+   LAB 4 — FILTER
+   ============================================================ */
+const FILTER_SCHOOLS = [
+  { name: 'Holy Trinity School',        risk: 'high',   enroll: 1200 },
+  { name: 'Ikeja Grammar School',       risk: 'low',    enroll: 850  },
+  { name: 'Lekki British School',       risk: 'medium', enroll: 450  },
+  { name: 'Surulere Community Primary', risk: 'high',   enroll: 1800 },
+  { name: 'Victoria Island Secondary',  risk: 'low',    enroll: 300  },
+  { name: 'Yaba College',               risk: 'medium', enroll: 950  }
+];
+
+function updateFilter(){
+  const riskMode = $('filterRisk').value;
+  const thresh = +$('filterThresh').value;
+  $('filterThreshLabel').textContent = thresh;
+
+  const riskTest = s => {
+    if (riskMode === 'high') return s.risk === 'high';
+    if (riskMode === 'medium') return s.risk === 'medium' || s.risk === 'high';
+    return true;
+  };
+
+  const selected = [], rejected = [];
+  FILTER_SCHOOLS.forEach(s => {
+    if (riskTest(s) && s.enroll > thresh) selected.push(s);
+    else rejected.push(s);
+  });
+
+  const item = s => '<div class="filter-item">' + esc(s.name)
+    + '<span class="risk">risk: ' + s.risk + ' · enrollment: ' + s.enroll + '</span></div>';
+
+  $('selList').innerHTML = selected.length
+    ? selected.map(item).join('')
+    : '<div style="opacity:.5;font-style:italic;font-size:.85rem">— none match —</div>';
+  $('rejList').innerHTML = rejected.length
+    ? rejected.map(item).join('')
+    : '<div style="opacity:.5;font-style:italic;font-size:.85rem">— none rejected —</div>';
+
+  $('selCount').textContent = selected.length;
+  $('rejCount').textContent = rejected.length;
+
+  const cond = riskMode === 'all'
+    ? 'school["enrollment"] &gt; ' + thresh
+    : 'school["risk"] == "' + (riskMode === 'medium' ? 'high or medium' : 'high') + '" and school["enrollment"] &gt; ' + thresh;
+
+  $('filterCode').innerHTML =
+    '<span class="k">resilience_list</span> = []\n' +
+    '<span class="k">for</span> school <span class="k">in</span> data["features"]:\n' +
+    '    <span class="k">if</span> ' + cond + ':\n' +
+    '        resilience_list.append(school["properties"]["name"])\n\n' +
+    '>>> len(resilience_list)\n' + selected.length + '\n\n' +
+    '>>> resilience_list\n[' + selected.map(s=>'"'+s.name+'"').join(', ') + ']';
+}
+
+/* ============================================================
+   LAB 5 — WHILE PAGINATION
+   ============================================================ */
+const REGISTRY_PAGES = [
+  [{name:'Holy Trinity School', risk:'high'}, {name:'Ikeja Grammar School', risk:'low'}],
+  [{name:'Lekki British School', risk:'medium'}, {name:'Surulere Community Primary', risk:'high'}],
+  [{name:'Victoria Island Secondary', risk:'low'}],
+  []
+];
+
+function renderPages(currentPageIdx, fetchedCount){
+  let h = '';
+  REGISTRY_PAGES.forEach((page, i)=>{
+    let cls = 'page-card';
+    if (i < fetchedCount) cls += ' fetched';
+    if (i === currentPageIdx - 1 && currentPageIdx > 0) cls += ' current';
+    if (page.length === 0) cls += ' empty';
+    h += '<div class="' + cls + '">'
+       +  '<div class="page-num">page ' + (i+1) + (page.length === 0 ? ' (empty)' : '') + '</div>'
+       +  (page.length
+            ? page.map(s=>'<div class="school-row">' + esc(s.name) + '</div>').join('')
+            : '<div class="school-row" style="opacity:.6;font-style:italic">∅ no results</div>')
+       +  '</div>';
+  });
+  $('whilePages').innerHTML = h;
+}
+
+function updateWhile(){
+  const step = +$('whileSlider').value;
+  const totalPages = REGISTRY_PAGES.length; // 4
+  $('whileLabel').textContent = step + ' / ' + totalPages;
+
+  // Simulate: steps 0..4 = 0..4 iterations. Each iteration fetches one page.
+  // After step k, pages 0..k-1 have been fetched.
+  let accumulated = [];
+  for (let i = 0; i < step; i++){
+    accumulated = accumulated.concat(REGISTRY_PAGES[i]);
+  }
+
+  renderPages(step, step);
+
+  // Build the accumulator display
+  $('whileAccum').innerHTML =
+    '<b>all_schools</b> (' + accumulated.length + ') = ['
+    + accumulated.map(s=>'"'+s.name+'"').join(', ')
+    + ']';
+
+  // Build the code readout
+  let code = '';
+  let note = '';
+
+  if (step === 0){
+    code =
+      'all_schools = []\n' +
+      'page_num = 1\n' +
+      'page = fetch_page(page_num)\n\n' +
+      '>>> page → 2 schools\n' +
+      '>>> len(page) &gt; 0 → True\n' +
+      '>>> loop has not started yet — drag the slider to run the first iteration';
+    note = 'Initial state. The first page has been fetched, the loop is about to start.';
+  } else if (step < totalPages){
+    const lastPage = REGISTRY_PAGES[step - 1];
+    code =
+      'while len(page) &gt; 0:      ← True, iteration ' + step + ' runs\n' +
+      '    all_schools.extend(page)\n' +
+      '    page_num += 1\n' +
+      '    page = fetch_page(page_num)\n\n' +
+      '>>> iteration ' + step + ' processed page ' + step + ' (' + lastPage.length + ' schools)\n' +
+      '>>> all_schools now has ' + accumulated.length + ' schools\n' +
+      '>>> condition for next iteration: len(page) &gt; 0 ?  (we\'ll re-check after the next fetch)';
+    note = 'Iteration ' + step + ' complete. The condition is re-tested at the top of the loop.';
+  } else {
+    const lastPage = REGISTRY_PAGES[totalPages - 1];
+    code =
+      'while len(page) &gt; 0:      ← False — loop exits\n' +
+      '    # body does not run\n\n' +
+      '>>> fetched page ' + totalPages + ' → 0 schools\n' +
+      '>>> len(page) &gt; 0 → False\n' +
+      '>>> loop terminated after ' + totalPages + ' iterations\n' +
+      '>>> all_schools has ' + accumulated.length + ' schools total';
+    note = 'The empty page is what terminates the loop. This is why pagination is a natural fit for `while`: you don\'t know how many pages there will be until the server tells you.';
+  }
+
+  $('whileCode').innerHTML = code;
+  $('whileNote').textContent = note;
+}
+
+/* ============================================================
+   LAB 6 — CONTINUE vs BREAK
+   ============================================================ */
+const MESSY_SCHOOLS = [
+  { name: 'Holy Trinity School',        risk: 'high',   has_coords: true  },
+  { name: null,                         risk: 'low',    has_coords: false },  // bad: no name
+  { name: 'Lekki British School',       risk: 'medium', has_coords: true  },
+  { name: 'Surulere Community Primary', risk: 'high',   has_coords: false }, // bad: no coords
+  { name: 'Yaba College',               risk: 'medium', has_coords: true  },
+  { name: 'Victoria Island Secondary',  risk: 'low',    has_coords: true  }
+];
+
+let cbMode = 'continue';
+
+function setMode(m){
+  cbMode = m;
+  $('modeContinue').classList.toggle('active', m === 'continue');
+  $('modeBreak').classList.toggle('active', m === 'break');
+  // Reset slider to start so the user re-runs from the top with the new mode
+  $('cbSlider').value = 0;
+  updateCB();
+}
+
+function isBad(s){ return s.name === null || !s.has_coords; }
+
+function updateCB(){
+  const idx = +$('cbSlider').value;
+  const n = MESSY_SCHOOLS.length;
+  $('cbLabel').textContent = idx + ' / ' + n;
+
+  // Compute the state at this step
+  const clean = [];
+  let stoppedAt = -1;
+  for (let i = 0; i < n; i++){
+    const s = MESSY_SCHOOLS[i];
+    if (i === idx){
+      // We're at iteration idx — but has the loop already stopped earlier?
+      if (cbMode === 'break' && stoppedAt !== -1) break;
+      // Don't process idx yet
+      break;
+    }
+    if (isBad(s)){
+      if (cbMode === 'continue'){
+        // skip, move on
+      } else if (cbMode === 'break'){
+        stoppedAt = i;
+        break;
+      }
+    } else {
+      clean.push(s.name);
+    }
+  }
+
+  // If we're stepping past a break point in break mode, simulate the stop
+  if (cbMode === 'break'){
+    for (let i = 0; i < n; i++){
+      if (isBad(MESSY_SCHOOLS[i])){
+        stoppedAt = i;
+        break;
+      }
+      if (i < idx && !isBad(MESSY_SCHOOLS[i])){
+        // already accumulated
+      }
+    }
+  }
+
+  // Recompute clean list properly for the display up to idx
+  const cleanDisplay = [];
+  let realStop = -1;
+  for (let i = 0; i <= idx && i < n; i++){
+    const s = MESSY_SCHOOLS[i];
+    if (i === idx){
+      // Don't process current step; it's the one being evaluated
+      break;
+    }
+    if (isBad(s)){
+      if (cbMode === 'break'){
+        realStop = i;
+        break;
+      }
+      // continue mode: skip
+    } else {
+      cleanDisplay.push(s.name);
+    }
+  }
+
+  // Render the record list
+  let h = '';
+  MESSY_SCHOOLS.forEach((s, i)=>{
+    let cls = 'record';
+    let tag = '';
+    if (isBad(s)) cls += ' bad';
+
+    if (realStop !== -1 && i > realStop){
+      cls += ' unreached';
+      tag = '<span class="tag stopped">never visited</span>';
+    } else if (i === idx){
+      cls += ' current';
+      if (isBad(s)) tag = '<span class="tag bad">evaluating: bad record</span>';
+      else tag = '<span class="tag ok">evaluating</span>';
+    } else if (i < idx || (realStop !== -1 && i <= realStop)){
+      if (isBad(s)){
+        if (cbMode === 'continue' && realStop === -1){
+          cls += ' skipped';
+          tag = '<span class="tag skip">skipped</span>';
+        } else {
+          tag = '<span class="tag stopped">triggered break</span>';
+        }
+      } else {
+        cls += ' processed';
+        tag = '<span class="tag ok">✓ kept</span>';
+      }
+    }
+
+    const name = s.name ? esc(s.name) : '⚠️ (no name)';
+    h += '<div class="' + cls + '"><span>' + name
+       + ' <span style="opacity:.55;font-size:.75rem">· risk: ' + s.risk + ' · coords: ' + (s.has_coords ? '✓' : '✗') + '</span></span>'
+       + tag + '</div>';
+  });
+  $('recordList').innerHTML = h;
+
+  // Accumulator
+  $('cbAccum').innerHTML =
+    '<b>clean</b> (' + cleanDisplay.length + ') = ['
+    + cleanDisplay.map(n=>'"'+n+'"').join(', ')
+    + ']';
+
+  // Code readout
+  let code = '';
+  if (cbMode === 'continue'){
+    code =
+      'clean = []\n' +
+      'for school in schools:\n' +
+      '    if school["name"] is None or not school["has_coords"]:\n' +
+      '        continue                     ← SKIP this record, keep looping\n' +
+      '    clean.append(school["name"])\n\n' +
+      '>>> iteration ' + idx + ' of ' + n + '   ·   clean has ' + cleanDisplay.length + ' records';
+  } else {
+    code =
+      'clean = []\n' +
+      'for school in schools:\n' +
+      '    if school["name"] is None or not school["has_coords"]:\n' +
+      '        break                        ← STOP the entire loop here\n' +
+      '    clean.append(school["name"])\n\n' +
+      '>>> iteration ' + idx + ' of ' + n + '   ·   clean has ' + cleanDisplay.length + ' records'
+      + (realStop !== -1 ? '\n>>> loop STOPPED at record ' + realStop + ' — records after it are never visited' : '');
+  }
+
+  $('cbCode').innerHTML = code;
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+const Q = [
+  {q:'A school has risk = "medium". Does `if risk == "high":` add it to the resilience list?',
+   o:['Yes','No — medium is not high','Only if enrollment is large','Raises an error'], a:1,
+   w:'The condition is False, so the if-body is skipped.'},
+  {q:'enrollment = 500. Which branch of the chain runs?\nif enrollment > 1000: ...\nelif enrollment > 200: ...\nelse: ...',
+   o:['if branch (overcrowded)','elif branch (adequate)','else branch (underutilised)','All three'], a:1,
+   w:'500 > 1000 is False; 500 > 200 is True; the chain stops there. Only ONE branch ever runs.'},
+  {q:'When should you reach for `while` instead of `for`?',
+   o:['When you have a list','When you don\'t know how many iterations you need — like paginated API results','When the loop is faster','When the loop has an if inside'], a:1,
+   w:'`for` walks a known collection. `while` repeats until a condition changes — pagination is the textbook case.'},
+  {q:'What does `continue` do inside a loop?',
+   o:['Exits the loop entirely','Skips the rest of this iteration and moves to the next','Restarts the loop','Pauses the loop'], a:1,
+   w:'`continue` jumps to the next iteration — the remaining lines in this iteration are skipped, but the loop keeps going.'},
+  {q:'What does `break` do inside a loop?',
+   o:['Skips to the next iteration','Exits the loop immediately — remaining items are never visited','Restarts the loop','Does nothing'], a:1,
+   w:'`break` ends the loop completely.'},
+  {q:'What is the classic bug here?\ni = 0\nwhile i < 10:\n    if i % 2 == 0:\n        continue\n    print(i)\n    i += 1',
+   o:['It skips the even numbers','It prints nothing','It loops forever — continue skips the i += 1','It raises an error'], a:2,
+   w:'The increment is after the continue, so even iterations skip it — i never grows — infinite loop.'},
+  {q:'`for s in schools: if s.risk == "low": continue; high.append(s)` — what ends up in `high`?',
+   o:['Nothing','Every school whose risk is not low','Only the first high-risk school','All schools'], a:1,
+   w:'`continue` skips only the low-risk ones; every other school is added. The loop keeps running to the end.'},
+  {q:'`for s in schools: if s.risk == "low": break; high.append(s)` — what ends up in `high`?',
+   o:['Nothing','Every school whose risk is not low','Only schools BEFORE the first low-risk one','All schools'], a:2,
+   w:'`break` stops the whole loop, so anything after the first low-risk school is never visited.'},
+  {q:'Which pattern produces the "infrastructure list" of high-risk schools?',
+   o:['if risk == "high": print(school)','for s in schools: if s.risk == "high": high_risk.append(s)','while True: break','school["risk"] = "high"'], a:1,
+   w:'A loop over features with a condition inside is the filter pattern — same shape as Select by Expression.'},
+  {q:'Which is the right tool to find the FIRST school with coordinates in a long list?',
+   o:['for ... continue','for ... break','while True: pass','A list comprehension'], a:1,
+   w:'You want to STOP the moment you find it — that is exactly what `break` does.'}
+];
+
+let qi = 0, qs = 0, answered = false;
+
+function renderQ(){
+  const q = Q[qi];
+  answered = false;
+  $('quizBox').innerHTML =
+      '<p><strong>Question ' + (qi+1) + ' of ' + Q.length + '</strong></p>'
+    + '<h3>' + q.q.replace(/\n/g,'<br>') + '</h3>'
+    + q.o.map((o,i)=>'<button class="quiz-option" onclick="ans('+i+')">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
+  $('qFeed').className = 'feedback';
+  $('qNext').textContent = qi === Q.length-1 ? 'Finish Quiz' : 'Next Question →';
+  $('qNext').disabled = true;
+}
+
+function ans(c){
+  if(answered) return;
+  answered = true;
+  const q = Q[qi];
+  document.querySelectorAll('#quizBox .quiz-option').forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.a) b.classList.add('right');
+    if(i === c && i !== q.a) b.classList.add('incorrect');
+  });
+  const ok = c === q.a;
+  if(ok) qs++;
+  $('qFeed').className = 'feedback ' + (ok ? 'good' : 'bad');
+  $('qFeed').textContent = (ok ? '✓ Correct! ' : 'Incorrect. ') + q.w;
+  $('qNext').disabled = false;
+}
+
+function nextQ(){
+  if(qi >= Q.length){ qi = 0; qs = 0; renderQ(); return; }
+  qi++;
+  if(qi >= Q.length){
+    $('quizBox').innerHTML = '<h3>🎉 Quiz completed!</h3><p>Your score: ' + qs + '/' + Q.length + '</p>';
+    $('qFeed').className = 'feedback good';
+    $('qFeed').textContent = 'Well done! Revisit any lab where you missed a question.';
+    $('qNext').textContent = 'Restart Quiz';
+    $('qNext').disabled = false;
+    qi = Q.length;
+    return;
+  }
+  renderQ();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+updateFork();
+updateChain();
+updateWalk();
+updateFilter();
+updateWhile();
+updateCB();
+renderQ();
+
+const h = location.hash.slice(1);
+if(['learn','lab','quiz'].includes(h)) showTab(h);
+</script>
+</body>
+</html>
