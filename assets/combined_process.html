@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🤖 CodeLogic</title>
+<style>
+:root{
+  --bg:#0a0f18;--panel:rgba(30,41,59,0.7);--border:#334155;
+  --text:#e0e8f0;--muted:#94a3b8;--gold:#fbbf24;--gold-deep:#f0a92f;
+  --green:#4ade80;--red:#ef4444;--sky:#7dd3fc;--purple:#a78bfa;--pink:#f472b6;
+  --tile:56px;--gap:4px;
+}
+@media(max-width:700px){:root{--tile:42px;--gap:3px}}
+*{box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  background:radial-gradient(ellipse at top,#1a2332,#0a0f18 70%);
+  color:var(--text);margin:0;min-height:100vh;padding:14px 12px 40px;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+h1{
+  text-align:center;font-size:1.5rem;margin:0 0 4px;
+  background:linear-gradient(90deg,#fbbf24,#f472b6,#7dd3fc,#fbbf24);
+  background-size:300% auto;-webkit-background-clip:text;background-clip:text;
+  color:transparent;font-weight:800;letter-spacing:-0.5px;
+  animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:300% center}}
+
+.top-banner{
+  max-width:1000px;margin:0 auto 12px;background:var(--panel);
+  border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.level-tag{
+  background:linear-gradient(135deg,#f0a92f,#fbbf24);color:#1b2a3a;
+  font-weight:800;font-size:.9rem;padding:8px 14px;border-radius:10px;
+  display:flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.level-tag .num{font-size:1.15rem}
+.level-tag .of{opacity:.6;font-size:.72rem}
+.level-main{flex:1;min-width:200px}
+.concept-badge{
+  display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:1.5px;
+  text-transform:uppercase;padding:3px 10px;
+  background:rgba(125,211,252,0.15);color:var(--sky);
+  border:1px solid rgba(125,211,252,0.4);border-radius:20px;margin-bottom:4px;
+}
+.level-main h2{margin:0 0 2px;font-size:1.1rem;font-weight:700}
+.level-main p{margin:0;color:var(--muted);font-size:.82rem}
+.banner-btns{display:flex;gap:6px;flex-wrap:wrap}
+.banner-btns button{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:7px 12px;border-radius:8px;font-size:.72rem;font-weight:600;
+  cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.banner-btns button:hover{color:var(--text);border-color:var(--muted)}
+
+.expand-panel{
+  max-width:1000px;margin:0 auto 12px;
+  background:rgba(125,211,252,0.06);
+  border:1px solid rgba(125,211,252,0.25);
+  border-radius:12px;padding:14px 20px;font-size:.8rem;line-height:1.7;
+  color:#cbd5e1;display:none;
+}
+.expand-panel.show{display:block}
+.expand-panel p{margin:4px 0}
+.expand-panel code{
+  background:rgba(0,0,0,.4);padding:1px 6px;border-radius:4px;
+  color:var(--sky);font-family:monospace;font-size:.9em;
+}
+.expand-panel strong{color:var(--gold)}
+.ref-item{margin:10px 0;padding:10px 14px;background:rgba(0,0,0,.3);border-radius:8px;border-left:3px solid var(--sky)}
+.ref-item .ref-name{color:var(--gold);font-family:monospace;font-weight:700;font-size:.85rem}
+.ref-item .ref-desc{color:#cbd5e1;font-size:.78rem;margin:4px 0}
+.ref-item .ref-py{color:var(--green);font-family:monospace;font-size:.72rem;white-space:pre;line-height:1.5;margin-top:4px}
+
+.game{
+  max-width:1000px;margin:0 auto;display:grid;
+  grid-template-columns:1fr 340px;gap:14px;
+}
+@media(max-width:850px){.game{grid-template-columns:1fr}}
+.grid-wrap{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:16px;display:flex;
+  align-items:center;justify-content:center;min-height:280px;overflow-x:auto;
+}
+.grid{display:grid;gap:var(--gap)}
+.tile{
+  width:var(--tile);height:var(--tile);border-radius:8px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s ease;border:2px solid transparent;
+}
+.tile.normal{background:#2a3544;border-color:#3a4c5e}
+.tile.flood{
+  background:linear-gradient(135deg,#1e3a5f,#1e40af);border-color:#3b82f6;
+  box-shadow:inset 0 0 12px rgba(59,130,246,.3);
+}
+.tile.obstacle{background:#1a1f2e;border-color:#111827}
+.tile.obstacle::after{content:'🏢';font-size:1.1rem;opacity:.6}
+.tile.marked{
+  background:linear-gradient(135deg,#fbbf24,#d97706);border-color:#fbbf24;
+  box-shadow:0 0 18px rgba(251,191,36,.6),inset 0 0 8px rgba(255,255,255,.3);
+}
+.tile.marked::after{content:'💡';font-size:1.1rem}
+.tile.robot{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.4);z-index:2}
+.robot-emoji{font-size:1.3rem}
+.robot-dir{position:absolute;bottom:1px;right:1px;font-size:.6rem}
+
+.program-panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:12px;display:flex;flex-direction:column;gap:8px;
+  max-height:640px;overflow-y:auto;
+}
+.program-header{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.72rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:1.2px;color:var(--muted);padding-bottom:8px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px;
+}
+.block-ctx{
+  font-size:.68rem;text-transform:none;letter-spacing:0;color:var(--gold);
+  font-weight:600;display:flex;align-items:center;gap:6px;
+}
+.block-ctx button{
+  background:rgba(251,191,36,.15);border:1px solid var(--gold);color:var(--gold);
+  font-size:.65rem;padding:3px 8px;border-radius:5px;cursor:pointer;font-weight:700;
+}
+.program-list{display:flex;flex-direction:column;gap:4px;min-height:60px}
+.program-empty{color:var(--muted);opacity:.5;font-size:.76rem;padding:10px;text-align:center;font-style:italic}
+.program-item{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  border-radius:8px;background:rgba(30,41,59,.9);border:1px solid var(--border);
+  font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.74rem;
+  transition:.2s;position:relative;
+}
+.program-item.running{
+  border-color:var(--gold);background:rgba(251,191,36,.2);
+  box-shadow:0 0 12px rgba(251,191,36,.4);transform:translateX(4px);
+}
+.program-item.failed{border-color:var(--red);background:rgba(239,68,68,.15)}
+.program-item .num{color:var(--muted);font-size:.62rem;font-weight:700;min-width:16px;text-align:center}
+.program-item .icon{font-size:.9rem}
+.program-item .label{flex:1}
+.program-item .del{opacity:0;color:var(--red);font-weight:800;font-size:.9rem;cursor:pointer;padding:0 4px;transition:.2s}
+.program-item:hover .del{opacity:1}
+.program-empty-block{
+  color:var(--gold);opacity:.6;font-size:.7rem;font-style:italic;padding:6px 12px;
+  border-left:2px dashed var(--gold);margin-left:8px;
+}
+.program-footer{display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--border)}
+.program-footer button{
+  flex:1;padding:9px 12px;border-radius:8px;background:transparent;
+  color:var(--muted);border:1px solid var(--border);font-size:.76rem;
+  font-weight:600;cursor:pointer;transition:.2s;
+}
+.program-footer button:hover{color:var(--text);border-color:var(--muted)}
+.program-footer .run-btn{
+  background:linear-gradient(135deg,#f0a92f,#fbbf24);color:#1b2a3a;
+  border:0;font-weight:800;font-size:.85rem;
+}
+.program-footer .run-btn:hover:not(:disabled){
+  transform:translateY(-1px);box-shadow:0 4px 12px rgba(251,191,36,.4);
+}
+.program-footer .run-btn:disabled{opacity:.35;cursor:not-allowed}
+
+.palette-title{
+  font-size:.66rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:1.2px;color:var(--muted);margin-top:4px;padding-top:10px;
+  border-top:1px solid var(--border);
+}
+.palette{display:flex;flex-wrap:wrap;gap:6px}
+.cmd-btn{
+  padding:7px 11px;border-radius:8px;background:rgba(51,65,85,.7);
+  border:2px solid transparent;color:var(--text);
+  font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.7rem;
+  font-weight:600;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;gap:4px;
+}
+.cmd-btn:hover{border-color:var(--sky);transform:translateY(-2px)}
+.cmd-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.cmd-btn .plus{color:var(--green);font-weight:800}
+.cmd-btn.close-block{background:rgba(251,191,36,.15);border-color:var(--gold);color:var(--gold)}
+
+.message{
+  max-width:700px;margin:14px auto 0;text-align:center;padding:14px 20px;
+  border-radius:12px;font-size:.88rem;font-weight:600;display:none;
+  animation:slidein .35s ease;
+}
+@keyframes slidein{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.message.show{display:block}
+.message.win{background:rgba(74,222,128,.12);border:2px solid var(--green);color:var(--green)}
+.message.fail{background:rgba(239,68,68,.12);border:2px solid var(--red);color:#fca5a5}
+.message .big{font-size:1.3rem;display:block;margin-bottom:4px}
+.message .small{font-size:.76rem;color:var(--muted);font-weight:500;margin-top:6px}
+
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;
+  align-items:center;justify-content:center;z-index:200;padding:20px;
+}
+.modal-overlay.show{display:flex;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal-card{
+  background:var(--panel);backdrop-filter:blur(20px);
+  border:2px solid var(--gold);border-radius:16px;padding:24px;
+  max-width:360px;width:100%;text-align:center;
+}
+.modal-card h3{margin:0 0 8px;color:var(--gold);font-family:monospace;font-size:1.2rem}
+.modal-card p{margin:0 0 16px;color:var(--muted);font-size:.85rem}
+.modal-card input{
+  width:80px;padding:10px;border-radius:8px;border:2px solid var(--border);
+  background:rgba(0,0,0,.4);color:var(--text);font-size:1.2rem;
+  text-align:center;font-family:monospace;font-weight:700;margin-bottom:14px;
+}
+.modal-card input:focus{outline:none;border-color:var(--gold)}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{
+  flex:1;padding:10px;border-radius:8px;border:0;font-weight:700;
+  font-size:.85rem;cursor:pointer;transition:.2s;
+}
+.modal-btns .cancel{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.modal-btns .confirm{background:linear-gradient(135deg,#f0a92f,#fbbf24);color:#1b2a3a}
+.modal-btns .confirm:hover{transform:translateY(-2px)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;
+  align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.overlay.show{display:flex;animation:fadein .35s}
+.overlay-card{
+  background:var(--panel);backdrop-filter:blur(20px);
+  border:2px solid var(--gold);border-radius:20px;padding:32px 28px;
+  max-width:400px;text-align:center;
+  animation:popin .45s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popin{from{transform:scale(0.75);opacity:0}to{transform:scale(1);opacity:1}}
+.overlay-emoji{
+  font-size:4rem;display:inline-block;line-height:1;
+  animation:burst .7s ease-out,pulse 1.3s ease-in-out .7s infinite alternate;
+}
+@keyframes burst{0%{transform:scale(0.2) rotate(-30deg);opacity:0}60%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes pulse{from{filter:drop-shadow(0 0 10px rgba(251,191,36,.6))}to{filter:drop-shadow(0 0 30px rgba(251,191,36,1))}}
+.overlay h2{
+  font-size:1.5rem;margin:12px 0 6px;
+  background:linear-gradient(90deg,var(--gold),var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;
+}
+.overlay p{color:var(--muted);margin:4px 0 18px;font-size:.88rem}
+.overlay button{
+  padding:11px 26px;background:linear-gradient(135deg,#f0a92f,#fbbf24);
+  color:#1b2a3a;border:0;border-radius:10px;font-size:.92rem;
+  font-weight:800;cursor:pointer;transition:.2s;
+}
+.overlay button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(251,191,36,.5)}
+</style>
+</head>
+<body>
+
+<h1>🤖 CodeLogic</h1>
+
+<div class="top-banner">
+  <div class="level-tag">
+    <span class="num" id="lvlNum">1</span>
+    <span class="of">/ <span id="lvlTotal">9</span></span>
+  </div>
+  <div class="level-main">
+    <span class="concept-badge" id="conceptBadge">Sequence</span>
+    <h2 id="levelName">First Steps</h2>
+    <p id="levelGoal">Walk forward to the flood tile and mark it.</p>
+  </div>
+  <div class="banner-btns">
+    <button onclick="toggleExpand('howTo')">? How to play</button>
+    <button onclick="toggleExpand('ref')">📖 Methods</button>
+  </div>
+</div>
+
+<div class="expand-panel" id="howToPanel">
+  <p><strong>Goal:</strong> Light every blue flood tile (💡). Don't mark normal tiles.</p>
+  <p><strong>1.</strong> Click a <em>method</em> below to add it to your program. Methods run <strong>top to bottom</strong>.</p>
+  <p><strong>2.</strong> Some methods are <strong>blocks</strong> — <code>repeat(n):</code>, <code>if flood:</code>, <code>while flood:</code>. After adding a block, subsequent methods go <strong>inside</strong> it. Click <strong>✕ close</strong> to exit.</p>
+  <p><strong>3.</strong> <code>repeat(n)</code> asks you how many times to run the block.</p>
+  <p><strong>4.</strong> <code>break()</code> exits the innermost loop. <code>continue()</code> skips to the next iteration. Both only work <em>inside</em> a loop.</p>
+  <p><strong>5.</strong> <code>while flood:</code> re-checks each iteration. If you don't change state inside it (e.g. don't call <code>forward()</code>), it may loop forever — the game stops it after 15 tries.</p>
+  <p><strong>6.</strong> <code>forward()</code> off the grid or onto an obstacle → error. <code>mark()</code> on a normal tile → error. Read the message, fix, retry.</p>
+  <p><strong>7.</strong> <strong>↺ Reset</strong> wipes the program, clears all marks, and puts the robot back at its start — a clean slate.</p>
+</div>
+
+<div class="expand-panel" id="refPanel">
+  <p><strong>Python methods you are building.</strong> Each click in the palette translates to the Python below.</p>
+  <div class="ref-item">
+    <div class="ref-name">forward()</div>
+    <div class="ref-desc">Move the robot one tile forward, in the direction it faces.</div>
+    <div class="ref-py">def forward():
+    position += direction  # may fail at edges</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">turn_left() / turn_right()</div>
+    <div class="ref-desc">Rotate 90° counter-clockwise / clockwise without moving.</div>
+    <div class="ref-py">def turn_left():
+    direction = (direction - 1) % 4
+
+def turn_right():
+    direction = (direction + 1) % 4</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">mark()</div>
+    <div class="ref-desc">Light the current tile, but only if it is a flood tile.</div>
+    <div class="ref-py">def mark():
+    assert current_tile.type == 'flood'
+    current_tile.marked = True</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">repeat(n):</div>
+    <div class="ref-desc">Run the enclosed block exactly n times. You choose n when you add it.</div>
+    <div class="ref-py">for i in range(n):
+    # block body</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">if flood:</div>
+    <div class="ref-desc">Run the enclosed block only if the robot is on a flood tile.</div>
+    <div class="ref-py">if current_tile.type == 'flood':
+    # block body</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">while flood:</div>
+    <div class="ref-desc">Keep running the block while the robot stays on a flood tile.</div>
+    <div class="ref-py">while current_tile.type == 'flood':
+    # block body</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">break()</div>
+    <div class="ref-desc">Exit the innermost loop immediately. The rest of the loop body and all remaining iterations are skipped.</div>
+    <div class="ref-py">break</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-name">continue()</div>
+    <div class="ref-desc">Skip the rest of this iteration and go straight to the next one.</div>
+    <div class="ref-py">continue</div>
+  </div>
+</div>
+
+<div class="game" id="robotMode">
+  <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+  <div class="program-panel">
+    <div class="program-header">
+      <span>📝 def main():</span>
+      <span class="block-ctx" id="blockCtx"></span>
+    </div>
+    <div class="program-list" id="programList"></div>
+    <div class="program-footer">
+      <button onclick="resetLevel()">↺ Reset</button>
+      <button class="run-btn" id="runBtn" onclick="runProgram()">▶ RUN</button>
+    </div>
+    <div class="palette-title">Available Methods</div>
+    <div class="palette" id="palette"></div>
+  </div>
+</div>
+
+<div class="message" id="message"></div>
+
+<div class="modal-overlay" id="repeatModal">
+  <div class="modal-card">
+    <h3>repeat(n)</h3>
+    <p>How many times should the enclosed block run?</p>
+    <input type="number" id="repeatCountInput" min="2" max="20" value="3">
+    <div class="modal-btns">
+      <button class="cancel" onclick="cancelRepeat()">Cancel</button>
+      <button class="confirm" onclick="confirmRepeat()">Add repeat</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <div class="overlay-emoji" id="overlayEmoji">💡</div>
+    <h2 id="overlayTitle">Level Complete!</h2>
+    <p id="overlayMsg">You lit every flood tile.</p>
+    <button onclick="nextLevel()">Next Level →</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════ METHOD DEFINITIONS ══════════════ */
+const CMD_DEFS = {
+  forward:    { icon:'⬆️', label:'forward()',    py:'forward()',            block:false },
+  turn_left:  { icon:'↰',  label:'turn_left()',  py:'turn_left()',          block:false },
+  turn_right: { icon:'↱',  label:'turn_right()', py:'turn_right()',         block:false },
+  mark:       { icon:'💡', label:'mark()',       py:'mark()',               block:false },
+  break:      { icon:'🛑', label:'break()',      py:'break',                block:false, loopOnly:true },
+  continue:   { icon:'⏭️', label:'continue()',   py:'continue',             block:false, loopOnly:true },
+  repeat:     { icon:'🔁', label:'repeat(n):',   py:'for _ in range(n):',   block:true, opener:true, needsCount:true },
+  if_flood:   { icon:'❓', label:'if flood:',    py:'if on_flood():',       block:true, opener:true },
+  while_flood:{ icon:'♾️', label:'while flood:', py:'while on_flood():',    block:true, opener:true }
+};
+
+/* ══════════════ LEVELS (9) ══════════════ */
+const LEVELS = [
+  {
+    name:'First Steps', concept:'Sequence',
+    goal:'Walk forward to the flood tile and mark it.',
+    grid:[['normal','normal','flood']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark']
+  },
+  {
+    name:'Turn the Corner', concept:'Turns',
+    goal:'Go around the obstacle and mark the flood tile.',
+    grid:[
+      ['normal','obstacle'],
+      ['normal','flood']
+    ],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','turn_left','turn_right','mark']
+  },
+  {
+    name:'Repeat After Me', concept:'For loop · repeat',
+    goal:'Light 4 flood tiles in a row. Set repeat to the right count.',
+    grid:[['flood','flood','flood','flood','normal']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','repeat']
+  },
+  {
+    name:'Only the Right Ones', concept:'If · conditional',
+    goal:'Walk forward once, then mark only if on flood.',
+    grid:[['normal','flood','normal']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','if_flood']
+  },
+  {
+    name:'While It Lasts', concept:'While loop',
+    goal:'Mark the whole flood stretch using a while loop.',
+    grid:[['flood','flood','flood','normal']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','while_flood','break']
+  },
+  {
+    name:'Blocks in Blocks', concept:'Nested · repeat + if',
+    goal:'Walk the whole row. Mark only the flood tiles.',
+    grid:[['flood','normal','flood','normal','normal']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','repeat','if_flood']
+  },
+  {
+    name:'Search and Stop', concept:'Break',
+    goal:'Mark exactly ONE flood tile, then stop. Use break.',
+    grid:[['normal','normal','flood','flood']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','repeat','if_flood','break'],
+    goalCheck:(g)=>{
+      const floods=g.flat().filter(t=>t.type==='flood');
+      return floods.filter(f=>f.marked).length===1;
+    }
+  },
+  {
+    name:'Down the Column', concept:'Repeat · avoid off-grid',
+    goal:'Mark the 3 flood tiles stacked below you. Don\'t walk off the grid.',
+    grid:[['flood'],['flood'],['flood']],
+    start:{x:0,y:0,dir:1},
+    commands:['forward','mark','repeat']
+  },
+  {
+    name:'Put It Together', concept:'Combo · repeat + if',
+    goal:'Light every flood tile in this mixed row.',
+    grid:[['normal','flood','flood','normal','flood','flood']],
+    start:{x:0,y:0,dir:0},
+    commands:['forward','mark','repeat','if_flood','while_flood']
+  }
+];
+
+/* ══════════════ STATE ══════════════ */
+let levelIdx = 0;
+let grid = [];
+let robot = {x:0,y:0,dir:0};
+let program = [];
+let insertPath = [];
+let running = false;
+let runningPath = null;
+let failedPath = null;
+let ok = true, errMsg = '';
+
+/* ══════════════ INIT ══════════════ */
+function initLevel(){
+  const lvl = LEVELS[levelIdx];
+  document.getElementById('lvlNum').textContent = levelIdx+1;
+  document.getElementById('lvlTotal').textContent = LEVELS.length;
+  document.getElementById('levelName').textContent = lvl.name;
+  document.getElementById('levelGoal').textContent = lvl.goal;
+  document.getElementById('conceptBadge').textContent = lvl.concept;
+  document.getElementById('overlay').classList.remove('show');
+  hideMessage();
+
+  grid = lvl.grid.map(row=>row.map(t=>({type:t,marked:false})));
+  robot = {...lvl.start};
+  program = [];
+  insertPath = [];
+  running = false; runningPath = null; failedPath = null; ok = true; errMsg = '';
+  render();
+}
+
+/* ══════════════ RESET ══════════════ */
+function resetLevel(){
+  if (running) return;
+  initLevel();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══════════════ RENDER ══════════════ */
+function render(){
+  renderGrid();
+  renderProgram();
+  renderPalette();
+  updateRunBtn();
+}
+
+function renderGrid(){
+  const el = document.getElementById('grid');
+  const rows = grid.length, cols = grid[0].length;
+  el.style.gridTemplateColumns = `repeat(${cols},var(--tile))`;
+  let html = '';
+  for (let y=0;y<rows;y++){
+    for (let x=0;x<cols;x++){
+      const t = grid[y][x];
+      const isRobot = robot.x===x && robot.y===y;
+      let cls = 'tile '+t.type;
+      if (t.marked) cls += ' marked';
+      if (isRobot) cls += ' robot';
+      const dirIcon = isRobot ? ['➡️','⬇️','⬅️','⬆️'][robot.dir] : '';
+      html += `<div class="${cls}" style="grid-row:${y+1};grid-column:${x+1}">${isRobot?'<span class="robot-emoji">🤖</span><span class="robot-dir">'+dirIcon+'</span>':''}</div>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+function renderProgram(){
+  const list = document.getElementById('programList');
+  if (program.length===0){
+    list.innerHTML = '<div class="program-empty">Click a method below to add it</div>';
+    renderBlockCtx();
+    return;
+  }
+  let counter = 0, html = '';
+  function walk(container, depth, pathArr){
+    container.forEach((cmd, i)=>{
+      counter++;
+      const path = [...pathArr, i];
+      const key = path.join(',');
+      const def = CMD_DEFS[cmd.id];
+      let cls = 'program-item';
+      if (runningPath===key) cls += ' running';
+      if (failedPath===key) cls += ' failed';
+      const indent = depth*22;
+      const label = cmd.id==='repeat' ? `repeat(${cmd.count}):` : def.label;
+      html += `<div class="${cls}" style="margin-left:${indent}px">
+        <span class="num">${counter}</span>
+        <span class="icon">${def.icon}</span>
+        <span class="label">${label}</span>
+        <span class="del" onclick="event.stopPropagation();removeCommand([${key}])">×</span>
+      </div>`;
+      if (cmd.children && cmd.children.length>0){
+        walk(cmd.children, depth+1, path);
+      } else if (cmd.block && isPathInInsert(path)){
+        html += `<div class="program-empty-block" style="margin-left:${indent+22}px">↳ click a method below to add it here</div>`;
+      }
+    });
+  }
+  walk(program,0,[]);
+  list.innerHTML = html;
+  renderBlockCtx();
+}
+
+function isPathInInsert(path){
+  if (path.length !== insertPath.length) return false;
+  return path.every((idx,i)=>idx===insertPath[i]);
+}
+
+function renderBlockCtx(){
+  const ctx = document.getElementById('blockCtx');
+  if (insertPath.length===0){ ctx.innerHTML=''; return; }
+  let container = program, blockCmd = null;
+  for (const idx of insertPath){ blockCmd=container[idx]; container=blockCmd.children; }
+  if (!blockCmd){ ctx.innerHTML=''; return; }
+  const def = CMD_DEFS[blockCmd.id];
+  const label = blockCmd.id==='repeat' ? `repeat(${blockCmd.count})` : def.label;
+  ctx.innerHTML = `↳ inside ${label} <button onclick="closeBlock()">✕ close</button>`;
+}
+
+function renderPalette(){
+  const lvl = LEVELS[levelIdx];
+  const pal = document.getElementById('palette');
+  let html = lvl.commands.map(cmdId=>{
+    const def = CMD_DEFS[cmdId];
+    const disabled = running ? 'disabled' : '';
+    return `<button class="cmd-btn" ${disabled} onclick="addCommand('${cmdId}')">
+      <span>${def.icon}</span> ${def.label} <span class="plus">+</span>
+    </button>`;
+  }).join('');
+  if (insertPath.length>0 && !running){
+    html += `<button class="cmd-btn close-block" onclick="closeBlock()">⏹ close block</button>`;
+  }
+  pal.innerHTML = html;
+}
+
+function updateRunBtn(){
+  const btn = document.getElementById('runBtn');
+  if (btn) btn.disabled = running || program.length===0;
+}
+
+/* ══════════════ PROGRAM EDITING ══════════════ */
+function getCurrentContainer(){
+  let container = program;
+  for (const idx of insertPath) container = container[idx].children;
+  return container;
+}
+
+function addCommand(cmdId){
+  if (running) return;
+  const def = CMD_DEFS[cmdId];
+  if (def.needsCount){
+    document.getElementById('repeatModal').classList.add('show');
+    document.getElementById('repeatCountInput').value = 3;
+    setTimeout(()=>document.getElementById('repeatCountInput').focus(), 100);
+    return;
+  }
+  const container = getCurrentContainer();
+  const newCmd = {id:cmdId, children: def.block?[]:null};
+  container.push(newCmd);
+  if (def.block && def.opener) insertPath.push(container.length-1);
+  hideMessage();
+  render();
+}
+
+function confirmRepeat(){
+  const raw = document.getElementById('repeatCountInput').value;
+  const n = Math.max(2, Math.min(20, parseInt(raw) || 3));
+  const container = getCurrentContainer();
+  const newCmd = {id:'repeat', count:n, children:[]};
+  container.push(newCmd);
+  insertPath.push(container.length-1);
+  document.getElementById('repeatModal').classList.remove('show');
+  hideMessage();
+  render();
+}
+
+function cancelRepeat(){
+  document.getElementById('repeatModal').classList.remove('show');
+}
+
+function closeBlock(){
+  if (running) return;
+  if (insertPath.length>0) insertPath.pop();
+  render();
+}
+
+function removeCommand(path){
+  if (running) return;
+  const parentPath = path.slice(0,-1);
+  let container = program;
+  for (const idx of parentPath) container = container[idx].children;
+  container.splice(path[path.length-1], 1);
+  let valid = [], cur = program;
+  for (let i=0;i<insertPath.length;i++){
+    const idx = insertPath[i];
+    if (!cur[idx] || !cur[idx].children) break;
+    valid.push(idx); cur = cur[idx].children;
+  }
+  insertPath = valid;
+  hideMessage();
+  render();
+}
+
+/* ══════════════ HELPERS ══════════════ */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function isOnFlood(){ return grid[robot.y][robot.x].type==='flood'; }
+function isOffGrid(x,y){ return x<0 || x>=grid[0].length || y<0 || y>=grid.length; }
+
+class BreakSignal {}
+class ContinueSignal {}
+
+/* ══════════════ EXECUTION ══════════════ */
+async function runProgram(){
+  if (running || program.length===0) return;
+  running = true; updateRunBtn();
+  const lvl = LEVELS[levelIdx];
+  robot = {...lvl.start};
+  grid.forEach(row=>row.forEach(t=>t.marked=false));
+  ok = true; errMsg = ''; failedPath = null; runningPath = null;
+  hideMessage(); render();
+
+  try {
+    await executeBlock(program, [], 0);
+  } catch(e){
+    if (e instanceof BreakSignal || e instanceof ContinueSignal){
+      errMsg = (e instanceof BreakSignal ? 'break' : 'continue') + ' used outside a loop.';
+      ok = false;
+    } else {
+      ok = false;
+      errMsg = e.message || 'Unknown error';
+    }
+  }
+
+  runningPath = null; failedPath = null;
+
+  if (!ok){
+    showMessage('fail', '💥 '+errMsg);
+    renderProgram(); running = false; updateRunBtn(); return;
+  }
+
+  const goalFn = lvl.goalCheck || ((g)=>{
+    const floods = g.flat().filter(t=>t.type==='flood');
+    return floods.length>0 && floods.every(f=>f.marked);
+  });
+
+  if (goalFn(grid)){
+    showMessage('win','💡 Goal reached!');
+    setTimeout(showOverlay, 600);
+  } else {
+    const floods = grid.flat().filter(t=>t.type==='flood');
+    const lit = floods.filter(f=>f.marked).length;
+    showMessage('fail', `Only ${lit}/${floods.length} flood tiles lit. Try again.`);
+  }
+  render(); running = false; updateRunBtn();
+}
+
+async function executeBlock(container, pathArr, loopDepth){
+  for (let i=0;i<container.length;i++){
+    if (!ok) return;
+    const cmd = container[i];
+    const path = [...pathArr, i];
+    runningPath = path.join(',');
+    renderProgram(); renderGrid();
+    await sleep(220);
+
+    try {
+      await executeOneCommand(cmd, path, loopDepth);
+    } catch(e){
+      failedPath = path.join(',');
+      runningPath = null;
+      renderProgram();
+      throw e;
+    }
+    renderGrid();
+  }
+  runningPath = null;
+}
+
+async function executeOneCommand(cmd, path, loopDepth){
+  const def = CMD_DEFS[cmd.id];
+  if (def && def.loopOnly && loopDepth === 0){
+    throw new Error(cmd.id+'() only works inside a loop.');
+  }
+  switch (cmd.id){
+    case 'forward': {
+      const dx = [1,0,-1,0][robot.dir];
+      const dy = [0,1,0,-1][robot.dir];
+      const nx = robot.x+dx, ny = robot.y+dy;
+      if (isOffGrid(nx,ny)) throw new Error('Robot walked off the grid.');
+      if (grid[ny][nx].type==='obstacle') throw new Error('Robot hit an obstacle.');
+      robot.x = nx; robot.y = ny; return;
+    }
+    case 'turn_left': robot.dir = (robot.dir+3)%4; return;
+    case 'turn_right': robot.dir = (robot.dir+1)%4; return;
+    case 'mark': {
+      const t = grid[robot.y][robot.x];
+      if (t.type!=='flood') throw new Error('mark() only works on flood tiles.');
+      t.marked = true; return;
+    }
+    case 'break': throw new BreakSignal();
+    case 'continue': throw new ContinueSignal();
+    case 'repeat': {
+      for (let r=0;r<cmd.count;r++){
+        try {
+          await executeBlock(cmd.children, path, loopDepth+1);
+        } catch(e){
+          if (e instanceof BreakSignal) return;
+          if (e instanceof ContinueSignal) continue;
+          throw e;
+        }
+      }
+      return;
+    }
+    case 'if_flood': {
+      if (isOnFlood()) await executeBlock(cmd.children, path, loopDepth+1);
+      return;
+    }
+    case 'while_flood': {
+      let safety = 0;
+      while (isOnFlood()){
+        if (++safety > 15){
+          throw new Error('while flood: ran 15 times — infinite loop? Remember to change state (e.g. forward()) or use break().');
+        }
+        try {
+          await executeBlock(cmd.children, path, loopDepth+1);
+        } catch(e){
+          if (e instanceof BreakSignal) return;
+          if (e instanceof ContinueSignal) continue;
+          throw e;
+        }
+      }
+      return;
+    }
+  }
+}
+
+/* ══════════════ MESSAGES ══════════════ */
+function showMessage(type, text){
+  const m = document.getElementById('message');
+  m.className = 'message show '+type;
+  const parts = text.split(/(?<=[!?.])\s+/);
+  m.innerHTML = `<span class="big">${parts[0]}</span>` +
+    (parts.length>1 ? `<div class="small">${parts.slice(1).join(' ')}</div>` : '');
+}
+function hideMessage(){ document.getElementById('message').className = 'message'; }
+
+/* ══════════════ EXPAND PANELS ══════════════ */
+function toggleExpand(which){
+  const howTo = document.getElementById('howToPanel');
+  const ref = document.getElementById('refPanel');
+  if (which === 'howTo'){
+    howTo.classList.toggle('show');
+    ref.classList.remove('show');
+  } else {
+    ref.classList.toggle('show');
+    howTo.classList.remove('show');
+  }
+}
+
+/* ══════════════ OVERLAY / NEXT LEVEL ══════════════ */
+function showOverlay(){
+  const o = document.getElementById('overlay');
+  const isLast = levelIdx >= LEVELS.length-1;
+  document.getElementById('overlayEmoji').textContent = isLast ? '🎉' : '💡';
+  document.getElementById('overlayTitle').textContent = isLast ? 'All 9 Levels Complete!' : 'Level Complete!';
+  document.getElementById('overlayMsg').textContent = isLast
+    ? 'You mastered sequence, turns, loops, conditions, break, and nesting. 🎉'
+    : 'You lit the goal. Ready for the next challenge?';
+  const btn = o.querySelector('button');
+  btn.textContent = isLast ? '↺ Play Again' : 'Next Level →';
+  btn.onclick = isLast ? ()=>{ levelIdx=0; o.classList.remove('show'); initLevel(); } : nextLevel;
+  o.classList.add('show');
+}
+
+function nextLevel(){
+  document.getElementById('overlay').classList.remove('show');
+  if (levelIdx < LEVELS.length-1){
+    levelIdx++;
+    initLevel();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    levelIdx = 0;
+    initLevel();
+  }
+}
+
+/* ══════════════ START ══════════════ */
+document.getElementById('repeatCountInput').addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter') confirmRepeat();
+});
+initLevel();
+</script>
+</body>
+</html>
