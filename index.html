@@ -3777,7 +3777,7 @@ Prof. Akintuyi Akinlabi ; Pascal Ogola
 <h2></h2>
 <ol start="5" type="1">
 <li><p>In the first code cell, enter and run:</p>
-<div id="cae7d986" class="cell" data-execution_count="1">
+<div id="eec63677" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="co"># First Python instruction</span></span>
 <span id="cb1-2"><a href></a>course_code <span class="op">=</span> <span class="st">&quot;GEO 333&quot;</span></span>
 <span id="cb1-3"><a href></a>course_name <span class="op">=</span> <span class="st">&quot;Collaborative GIS Programming and Application Development&quot;</span></span>
@@ -3927,7 +3927,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li><strong><code>*</code></strong> → repeats strings e.g a road name can be repeated to create a label for a map at several locations along the road</li>
 </ul>
 <p><strong>Example application in GIS</strong> - Converting area from square metres to hectares. 1 hectare = 10,000 m²</p>
-<div id="010ccfdc" class="cell" data-execution_count="2">
+<div id="e22ed634" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>area_m2 <span class="op">=</span> <span class="dv">12550000</span></span>
 <span id="cb3-2"><a href></a>area_ha <span class="op">=</span> area_m2 <span class="op">/</span> <span class="dv">10000</span></span>
 <span id="cb3-3"><a href></a><span class="bu">print</span>(area_ha)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -3968,7 +3968,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <ul>
 <li>Compare two conditions to check whether a building is open and has more than 3 floors</li>
 </ul>
-<div id="f5a7f7df" class="cell" data-execution_count="3">
+<div id="e8564509" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a>building_floors <span class="op">=</span> <span class="dv">4</span></span>
 <span id="cb5-2"><a href></a>building_open <span class="op">=</span> <span class="va">True</span></span>
 <span id="cb5-3"><a href></a></span>
@@ -4138,7 +4138,9 @@ Collaborative GIS Programming and Application Development</code></pre>
 <h2>Collections</h2>
 <h3 id="lesson-notebook-1">Lesson Notebook</h3>
 <p><a href="https://colab.research.google.com/github/passies95/GEO333/blob/master/Colab_Notebooks/GE0333_Decision_Structures.ipynb" target="_blank">🚀 Open GEO 333 Python Decision Structures</a></p>
-<h3 id="lists">Lists</h3>
+</section>
+<section id="lists" class="slide level2">
+<h2>Lists</h2>
 <ul>
 <li>What if you needed to store a several objects within one variable?<br>
 </li>
@@ -4148,7 +4150,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li>It can store a <strong>sequence</strong> of values, which can be of different data types (e.g. strings, integers, floats, booleans, or even other lists).</li>
 <li>Items are enclosed in a ‘box’ square brackets <code>[]</code> separated by a comma</li>
 </ul>
-<div id="bbef54a3" class="cell" data-execution_count="4">
+<div id="0950b22a" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href></a>daily_rainfall_sum<span class="op">=</span> [</span>
 <span id="cb7-2"><a href></a>    <span class="fl">10.5</span>, <span class="fl">12.3</span>, <span class="fl">8.7</span>, <span class="dv">0</span>, <span class="fl">15.2</span>, <span class="fl">20.1</span>, <span class="fl">5.6</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">3.4</span>, <span class="fl">7.8</span>, <span class="fl">9.1</span>, <span class="fl">11.2</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">4.5</span>, <span class="fl">6.7</span>, <span class="fl">8.9</span>, <span class="fl">10.1</span>,</span>
 <span id="cb7-3"><a href></a>]</span>
@@ -4183,7 +4185,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li>Slicing is done using the colon operator in the form <code>first position : last position</code> , and can be used to extract a range of items from the list.</li>
 <li>Have special methods such as <code>in</code> and <code>not in</code> to check whether an item is present in the list or not.</li>
 </ul>
-<div id="9501ccf7" class="cell" data-execution_count="5">
+<div id="f8b35cc8" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href></a>daily_rainfall_sum<span class="op">=</span> [</span>
 <span id="cb9-2"><a href></a>    <span class="fl">10.5</span>, <span class="fl">12.3</span>, <span class="fl">8.7</span>, <span class="dv">0</span>, <span class="fl">15.2</span>, <span class="fl">20.1</span>, <span class="fl">5.6</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">3.4</span>, <span class="fl">7.8</span>, <span class="fl">9.1</span>, <span class="fl">11.2</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">4.5</span>, <span class="fl">6.7</span>, <span class="fl">8.9</span>, <span class="fl">10.1</span>,</span>
 <span id="cb9-3"><a href></a>]</span>
@@ -4209,7 +4211,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li>Tuples can be used to store related values that should not be modified, such as coordinates or RGB color values.</li>
 <li>Tuples can be unpacked into individual variables, which allows for easy assignment of multiple values at once.</li>
 </ul>
-<div id="db0403fe" class="cell" data-execution_count="6">
+<div id="84343cab" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href></a>location <span class="op">=</span> (<span class="fl">6.52</span>, <span class="fl">3.38</span>)</span>
 <span id="cb11-2"><a href></a></span>
 <span id="cb11-3"><a href></a>latitude, longitude <span class="op">=</span> location</span>
@@ -4239,7 +4241,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li>Dictionaries can be used to store related data that can be accessed using a unique identifier, such as a name or ID.</li>
 <li>Dictionaries may have several keys each representing different data types, such as strings, integers, floats, booleans, lists, or even other dictionaries.</li>
 </ul>
-<div id="1d2363c7" class="cell" data-execution_count="7">
+<div id="9b93cba5" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href></a><span class="co"># Building on the rainfall dataset, we may now need to store the date and the rainfall value together. </span></span>
 <span id="cb13-2"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb13-3"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
@@ -4276,7 +4278,7 @@ Collaborative GIS Programming and Application Development</code></pre>
 <li>If, else, elif statements are used to control the flow of a program based on certain conditions(<code>take certain decisions</code>).</li>
 <li>They allow the program to make decisions and execute different blocks of code depending on whether a condition is true or false.</li>
 </ul>
-<div id="a5489b9a" class="cell" data-execution_count="8">
+<div id="6d4b05a8" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb15-2"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
 <span id="cb15-3"><a href></a>    {<span class="st">&quot;date&quot;</span>: <span class="st">&#39;01/11/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">12.3</span>},</span>
@@ -4310,7 +4312,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <ul>
 <li><code>break</code> statement inside an <code>if</code> statement is used to force the loop to stop early</li>
 </ul>
-<div id="390c2c7e" class="cell" data-execution_count="9">
+<div id="5a6ce029" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb17-2"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
 <span id="cb17-3"><a href></a>    {<span class="st">&quot;date&quot;</span>: <span class="st">&#39;01/11/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">12.3</span>},</span>
@@ -4338,7 +4340,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <ul>
 <li><code>continue</code> statement inside an <code>if</code> statement is used to skip the rest of the code block and move to the next iteration of the loop</li>
 </ul>
-<div id="36b031aa" class="cell" data-execution_count="10">
+<div id="82838586" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb19-2"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
 <span id="cb19-3"><a href></a>    {<span class="st">&quot;date&quot;</span>: <span class="st">&#39;01/11/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">12.3</span>},</span>
@@ -4366,7 +4368,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <ul>
 <li>A for loop does a certain operation with each item in a list.</li>
 </ul>
-<div id="72e8090b" class="cell" data-execution_count="11">
+<div id="5b6f8cde" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb21-2"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
 <span id="cb21-3"><a href></a>    {<span class="st">&quot;date&quot;</span>: <span class="st">&#39;01/11/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">12.3</span>},</span>
@@ -4399,7 +4401,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 </section>
 <section id="section-9" class="slide level2">
 <h2></h2>
-<div id="3d4ca6b7" class="cell" data-execution_count="12">
+<div id="e6fb65d0" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href></a>daily_rainfall_observations<span class="op">=</span> [</span>
 <span id="cb23-2"><a href></a>    {<span class="st">&quot;date&quot;</span> :<span class="st">&#39;31/10/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">10.5</span>},</span>
 <span id="cb23-3"><a href></a>    {<span class="st">&quot;date&quot;</span>: <span class="st">&#39;01/11/2023&#39;</span>, <span class="st">&quot;rain_sum&quot;</span>: <span class="fl">12.3</span>},</span>
@@ -4427,7 +4429,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <li>Range is a built-in function that generates a sequence of numbers. It can be used to iterate over a sequence of numbers in a for loop.</li>
 <li>The range function takes three arguments: start, stop, and step. The start argument is the first number in the sequence, the stop argument is the last number in the sequence (exclusive), and the step argument is the difference between each number in the sequence.</li>
 </ul>
-<div id="bda91d2b" class="cell" data-execution_count="13">
+<div id="78dd66f0" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href></a>x <span class="op">=</span> <span class="dv">2</span></span>
 <span id="cb25-2"><a href></a>            </span>
 <span id="cb25-3"><a href></a><span class="cf">for</span> number <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>):</span>
@@ -4451,7 +4453,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <ul>
 <li>A while loop executes until some condition is met.</li>
 </ul>
-<div id="371c8cb7" class="cell" data-execution_count="14">
+<div id="6307586e" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href></a>x <span class="op">=</span> <span class="dv">2</span></span>
 <span id="cb27-2"><a href></a>number <span class="op">=</span> <span class="dv">0</span></span>
 <span id="cb27-3"><a href></a></span>
@@ -4478,7 +4480,7 @@ Light rainfall on 06/11/2023: 5.6 mm</code></pre>
 <li>Some situations call for placing one loop inside another, a practice called <code>nesting</code>.</li>
 <li>Suppose you wanted to print the land use categories for each state in a list of states. You could use a nested loop to iterate through both lists and print the desired output.</li>
 </ul>
-<div id="ee4cdc2f" class="cell" data-execution_count="15">
+<div id="d5ad4c6f" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href></a>states <span class="op">=</span> [<span class="st">&quot;Lagos&quot;</span>, <span class="st">&quot;Oyo&quot;</span>, <span class="st">&quot;Ogun&quot;</span>]</span>
 <span id="cb29-2"><a href></a></span>
 <span id="cb29-3"><a href></a>land_use <span class="op">=</span> [<span class="st">&quot;Residential&quot;</span>, <span class="st">&quot;Commercial&quot;</span>,<span class="st">&quot;Industrial&quot;</span> ]</span>
@@ -4510,7 +4512,7 @@ Industrial areas in Ogun</code></pre>
 </section>
 <section id="functions" class="slide level2">
 <h2>Functions</h2>
-<div id="38affdfd" class="cell" data-execution_count="16">
+<div id="e73af694" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href></a><span class="kw">def</span> classify_building(floors):</span>
 <span id="cb31-2"><a href></a></span>
 <span id="cb31-3"><a href></a>    <span class="cf">if</span> floors <span class="op">&gt;=</span> <span class="dv">2</span>:</span>
@@ -5193,7 +5195,7 @@ else:
 </section>
 <section id="demonstration-1" class="slide level2">
 <h2>Demonstration</h2>
-<div id="2f1f2122" class="cell" data-execution_count="17">
+<div id="b3456b12" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href></a><span class="im">import</span> folium</span>
 <span id="cb41-2"><a href></a></span>
 <span id="cb41-3"><a href></a>campus_map <span class="op">=</span> folium.Map(</span>
